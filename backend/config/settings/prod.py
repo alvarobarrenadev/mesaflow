@@ -12,6 +12,9 @@ from .base import ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, DATABASES, env_bool
 
 DEBUG = False
 
+# Set by Render: the exact onrender.com host of this service.
+if render_host := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(render_host)
 if not ALLOWED_HOSTS:
     raise ImproperlyConfigured("ALLOWED_HOSTS must be set in production.")
 if not CSRF_TRUSTED_ORIGINS:

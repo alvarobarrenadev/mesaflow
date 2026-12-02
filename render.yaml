@@ -1,0 +1,26 @@
+# Django API on Render Free. The SPA lives on Vercel and forwards /api here (docs/deployment.md).
+services:
+  - type: web
+    name: mesaflow-casaoliva-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4
+    autoDeployTrigger: checksPass
+    # No healthCheckPath: /api/health/ queries the database and would keep Neon awake.
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.18
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://mesaflow-casaoliva.vercel.app
+      # Replaces Render's default, which logs every URL (panel searches may include names).
+      - key: GUNICORN_CMD_ARGS
+        value: --preload
