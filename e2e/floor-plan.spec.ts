@@ -11,7 +11,7 @@ test('floor plan: book a table at a chosen hour and see it reserved', async ({ p
   await page.getByRole('button', { name: 'Terraza', exact: true }).click()
   await expect(page.getByLabel('Fecha consultada')).toHaveValue(nextWednesday())
   await expect(page.getByRole('button', { name: /^Mesa M/ })).toHaveCount(4)
-  await page.getByRole('button', { name: 'Mesa M12, 4 plazas, Disponible' }).click()
+  await page.getByRole('button', { name: 'Mesa M12 Disponible, 4 plazas' }).click()
   await page.getByRole('button', { name: 'Reservar esta mesa' }).click()
 
   const panel = page.getByRole('dialog', { name: 'Nueva reserva' })
@@ -25,7 +25,7 @@ test('floor plan: book a table at a chosen hour and see it reserved', async ({ p
   await expect(page.getByRole('dialog', { name: 'Detalle de la reserva' })).toBeVisible()
   await page.keyboard.press('Escape')
 
-  await expect(page.getByRole('button', { name: 'Mesa M12, 4 plazas, Reservada' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Mesa M12 Reservada, 4 plazas' })).toBeVisible()
   await page.getByRole('button', { name: 'Todas', exact: true }).click()
   await expect(page.getByRole('button', { name: /^Mesa M/ })).toHaveCount(12)
   await page.screenshot({ path: 'test-results/floor-desktop.png', fullPage: true })
@@ -42,7 +42,7 @@ test('floor plan: book a table at a chosen hour and see it reserved', async ({ p
   // The interval is half-open: free again exactly at the end.
   await page.getByLabel('Hora consultada').fill('23:30')
   await expect(page.getByText(/El restaurante está cerrado/)).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Mesa M12, 4 plazas, Disponible' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Mesa M12 Disponible, 4 plazas' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Reservar esta mesa' })).toHaveCount(0)
 
   await page

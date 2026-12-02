@@ -64,7 +64,7 @@ test('table and closure changes are blocked by active bookings until resolved', 
   await page.getByRole('dialog').getByRole('button', { name: 'Desactivar' }).click()
   await expect(row).toContainText('Desactivada')
   await page.getByRole('link', { name: 'Plano de mesas', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Mesa M11, 4 plazas, Desactivada' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Mesa M11 Desactivada, 4 plazas' })).toBeVisible()
   await page.getByRole('link', { name: 'Gestión de mesas' }).click()
   await row.getByRole('button', { name: 'Activar M11' }).click()
   await expect(row.getByText('Activa', { exact: true })).toBeVisible()

@@ -160,12 +160,12 @@ function TableTile({ table, selected, onSelect }: TableTileProps) {
       type="button"
       className={`floor-table floor-state--${table.state.toLowerCase()}`}
       aria-pressed={selected}
-      aria-label={`Mesa ${table.code}, ${table.capacity} plazas, ${STATE_LABELS[table.state]}`}
+      aria-label={`Mesa ${table.code} ${STATE_LABELS[table.state]}, ${table.capacity} plazas`}
       onClick={onSelect}
     >
       <span className="floor-table__chairs">{chairs}</span>
       <span className="floor-table__top">
-        <strong>{table.code}</strong>
+        <strong>{table.code}</strong>{' '}
         <small>{STATE_LABELS[table.state]}</small>
       </span>
       <span className="floor-table__chairs">{chairs}</span>
