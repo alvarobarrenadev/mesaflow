@@ -1,9 +1,13 @@
+import datetime
+from zoneinfo import ZoneInfo
+
 import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from rest_framework.test import APIClient
 
 from apps.accounts.roles import ADMIN_GROUP, STAFF_GROUP
+from apps.restaurant.models import Table
 
 PASSWORD = "S3gura-de-prueba!"
 
@@ -63,3 +67,51 @@ def staff_client(api, staff_user):
 def admin_client(api, admin_user):
     assert login(api, admin_user.username).status_code == 200
     return api
+
+
+class FrozenClock:
+    """Controls apps.core.clock.now(); sessions keep using the real time."""
+
+    def __init__(self):
+        self.set("2027-01-12 10:00")
+
+    def set(self, local_time: str):
+        naive = datetime.datetime.fromisoformat(local_time)
+        self.value = naive.replace(tzinfo=ZoneInfo("Europe/Madrid"))
+
+
+@pytest.fixture
+def frozen(monkeypatch):
+    """Tuesday 12/01/2027 10:00 in Madrid."""
+    clock = FrozenClock()
+    monkeypatch.setattr("apps.core.clock.now", lambda: clock.value)
+    return clock
+
+
+@pytest.fixture
+def make_table(db):
+    def build(code="M01", capacity=2, zone="INTERIOR", **extra):
+        return Table.objects.create(code=code, capacity=capacity, zone=zone, **extra)
+
+    return build
+
+
+def booking_data(**overrides) -> dict:
+    return {
+        "date": "2027-01-12",
+        "time": "14:00",
+        "guests": 2,
+        "customer_name": "Persona Demo",
+        "customer_email": "demo@example.invalid",
+        "customer_phone": "600 000 001",
+        "notes": "",
+        **overrides,
+    }
+
+
+def send(client, method, path, data=None, *, key=None):
+    """Write request with a fresh CSRF token and, optionally, an idempotency key."""
+    headers = {"X-CSRFToken": csrf(client)}
+    if key:
+        headers["Idempotency-Key"] = str(key)
+    return getattr(client, method)(path, data or {}, format="json", headers=headers)

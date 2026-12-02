@@ -29,3 +29,6 @@ SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", default=False)
 if env_bool("TRUST_X_FORWARDED_PROTO", default=False):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "0"))
+
+# Only a header that the platform itself sets and overwrites; empty disables per-IP limits.
+CLIENT_IP_META_KEY = os.environ.get("CLIENT_IP_META_KEY", "")

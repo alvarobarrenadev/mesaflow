@@ -1,10 +1,15 @@
 """Normalized API errors: {"code", "message", "fields", "details"} (docs/api-contract.md)."""
 
+import logging
+
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
+from django.db import OperationalError
 from django.http import Http404
 from rest_framework import exceptions
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_MESSAGES = {
     "validation_error": "Revisa los datos introducidos.",
@@ -14,6 +19,13 @@ DEFAULT_MESSAGES = {
     "not_found": "No se ha encontrado el recurso solicitado.",
     "rate_limited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
     "method_not_allowed": "Operación no permitida.",
+    "booking_conflict": "Ya no hay una mesa disponible para ese horario.",
+    "stale_version": "La reserva ha cambiado. Recárgala y revisa los datos.",
+    "invalid_transition": "La acción no está permitida en el estado actual de la reserva.",
+    "idempotency_conflict": "Esta solicitud ya se envió con otros datos.",
+    "table_conflict": "Hay reservas activas afectadas por el cambio de la mesa.",
+    "schedule_conflict": "Hay reservas activas afectadas por el cambio de horario.",
+    "service_unavailable": "Servicio no disponible temporalmente. Inténtalo de nuevo.",
     "server_error": "Se ha producido un error inesperado.",
 }
 
@@ -21,8 +33,11 @@ DEFAULT_MESSAGES = {
 class ApiError(exceptions.APIException):
     """Domain/API error with an explicit normalized code."""
 
-    def __init__(self, code, message=None, status_code=400, fields=None, details=None):
+    def __init__(
+        self, code, message=None, status_code=400, fields=None, details=None, headers=None
+    ):
         self.status_code = status_code
+        self.headers = headers
         self.error_code = code
         self.fields = fields or {}
         self.details = details or {}
@@ -62,13 +77,22 @@ def api_exception_handler(exc, context):
     elif isinstance(exc, DjangoPermissionDenied):
         exc = exceptions.PermissionDenied()
 
+    if isinstance(exc, OperationalError):
+        logger.error("Database unavailable", exc_info=exc)
+        return error_response("service_unavailable", 503)
+
     response = exception_handler(exc, context)
     if response is None:
         return None  # Unhandled: Django returns a generic 500 without traces (DEBUG=False).
 
     if isinstance(exc, ApiError):
         return error_response(
-            exc.error_code, exc.status_code, str(exc.detail), exc.fields, exc.details
+            exc.error_code,
+            exc.status_code,
+            str(exc.detail),
+            exc.fields,
+            exc.details,
+            exc.headers,
         )
 
     code = _code_for(exc)

@@ -7,6 +7,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core import rate_limit
 from apps.core.exceptions import ApiError
 from apps.core.permissions import CsrfProtectedAllowAny
 
@@ -31,6 +32,9 @@ class LoginView(APIView):
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        ip = rate_limit.client_ip(request) or ""
+        subject = f"{ip}|{serializer.validated_data['username'].lower()}"
+        rate_limit.hit("login", subject)
         user = authenticate(
             request,
             username=serializer.validated_data["username"],
@@ -45,6 +49,7 @@ class LoginView(APIView):
                 "Usuario o contraseña incorrectos.",
                 status_code=401,
             )
+        rate_limit.clear("login", subject)  # Only failed attempts accumulate.
         login(request, user)  # Rotates session key and CSRF token.
         return Response({"user": user_payload(user, role), "csrf_token": get_token(request)})
 

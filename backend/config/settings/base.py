@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.accounts",
     "apps.restaurant",
+    "apps.bookings",
 ]
 
 MIDDLEWARE = [
@@ -96,6 +97,15 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "apps.core.exceptions.api_exception_handler",
     "UNAUTHENTICATED_USER": "django.contrib.auth.models.AnonymousUser",
 }
+
+# Database-backed limits: scope -> (attempts, window in seconds). See docs/security.md.
+RATE_LIMITS = {
+    "login": (10, 5 * 60),
+    "public_booking": (10, 10 * 60),
+    "public_booking_global": (60, 10 * 60),
+}
+# request.META key holding the client IP. Empty means no trusted source.
+CLIENT_IP_META_KEY = "REMOTE_ADDR"
 
 LOGGING = {
     "version": 1,
