@@ -1,5 +1,5 @@
-import { LogOut, X } from 'lucide-react'
-import { NavLink } from 'react-router'
+import { Globe, LogOut, X } from 'lucide-react'
+import { Link, NavLink } from 'react-router'
 
 import type { User } from '../api/auth'
 import { displayName, initials, ROLE_LABELS } from '../auth/roles'
@@ -57,6 +57,10 @@ export function Sidebar({ id, user, open, onClose, onLogout, loggingOut }: Sideb
       </nav>
 
       <div className="sidebar__footer">
+        <Link to="/" target="_blank" className="sidebar__link sidebar__portal">
+          <Globe size={18} aria-hidden="true" />
+          <span>Ver portal público</span>
+        </Link>
         <div className="sidebar__user">
           <div className="sidebar__avatar" aria-hidden="true">
             {initials(user)}

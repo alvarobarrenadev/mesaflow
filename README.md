@@ -230,7 +230,7 @@ Una cuenta sin ninguno de los dos roles no puede entrar al panel. El admin de Dj
 
 ### 5. Acceder
 
-Abre <http://localhost:5173/login> e inicia sesión con el usuario y la contraseña que creaste. La ruta `/` redirige al login hasta que esté disponible el portal público.
+Abre <http://localhost:5173/login> e inicia sesión con el usuario y la contraseña que creaste. El portal público de reservas está en <http://localhost:5173/> y no necesita cuenta.
 
 ### Pruebas
 

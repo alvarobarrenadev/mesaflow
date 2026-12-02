@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { type FormEvent, useRef, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 
 import {
   type Booking,
@@ -13,6 +13,7 @@ import {
   updateBooking,
 } from '../api/bookings'
 import { isApiError } from '../api/client'
+import { useIdempotencyKey } from '../api/useIdempotencyKey'
 import { ErrorAlert } from '../components/ErrorAlert'
 import { Field } from '../components/Field'
 import {
@@ -76,7 +77,7 @@ export function BookingForm({ booking, prefill, onDirty, onSaved, onReload }: Bo
   const [version] = useState(booking?.version ?? 0)
   const [values, setValues] = useState(initial)
   const [occurrences, setOccurrences] = useState<number | null>(null)
-  const attempt = useRef({ payload: '', key: '' })
+  const keyFor = useIdempotencyKey()
   const schedulable = !booking || booking.allowed_actions.includes('reschedule')
 
   const availability = useQuery({
@@ -131,15 +132,11 @@ export function BookingForm({ booking, prefill, onDirty, onSaved, onReload }: Bo
         const saved = await updateBooking(booking.id, changedFields(initial, input, version))
         return { id: saved.id, message: 'Reserva actualizada.' }
       }
-      // Same data keeps the key, so retries and double clicks never duplicate.
-      const payload = JSON.stringify([input, occurrences])
-      if (attempt.current.payload !== payload) {
-        attempt.current = { payload, key: crypto.randomUUID() }
-      }
+      const key = keyFor([input, occurrences])
       if (occurrences) {
         const series = await createSeries(
           { ...input, occurrence_count: occurrences },
-          attempt.current.key,
+          key,
         )
         const references = series.bookings.map((item) => item.reference).join(', ')
         return {
@@ -149,7 +146,7 @@ export function BookingForm({ booking, prefill, onDirty, onSaved, onReload }: Bo
             : `Serie ${series.series_reference} creada: ${references}.`,
         }
       }
-      const created = await createBooking(input, attempt.current.key)
+      const created = await createBooking(input, key)
       return 'id' in created
         ? { id: created.id, message: `Reserva ${created.reference} creada.` }
         : { message: `La reserva ${created.reference} ya estaba registrada.` }

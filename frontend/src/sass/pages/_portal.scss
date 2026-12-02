@@ -1,0 +1,235 @@
+@use '@abstracts/variables' as v;
+@use '@abstracts/mixins' as m;
+
+.portal {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+    font-size: 0.813rem;
+    font-weight: 600;
+  }
+
+  &__brand,
+  &__title {
+    font-family: v.$secondary-font;
+    font-weight: 600;
+  }
+
+  &__brand {
+    font-size: 1.5rem;
+  }
+
+  &__main {
+    flex: 1;
+    width: 100%;
+    max-width: 516px;
+    margin: 0 auto;
+    padding: 28px 18px 48px;
+  }
+
+  &__footer {
+    padding: 20px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: 0.813rem;
+    text-align: center;
+
+    address {
+      font-style: normal;
+    }
+  }
+
+  &__steps {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 28px;
+    list-style: none;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+
+  &__step-number {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border: 1.5px solid var(--color-primary);
+    border-radius: 50%;
+    color: var(--color-primary);
+
+    .is-reached & {
+      background: var(--color-primary);
+      color: #fff;
+    }
+  }
+
+  &__steps .is-reached {
+    color: var(--color-text);
+  }
+
+  &__title {
+    margin-bottom: 6px;
+    font-size: 2rem;
+    line-height: 1.2;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__lead {
+    margin-bottom: 24px;
+    color: var(--color-text-muted);
+  }
+
+  .alert {
+    margin-bottom: 18px;
+  }
+
+  &__card {
+    margin-bottom: 20px;
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+
+  &__guests {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px;
+    border: 1px solid var(--color-input-border);
+    border-radius: var(--radius);
+  }
+
+  &__round {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--color-input-border);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-primary);
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  &__empty {
+    text-align: center;
+
+    p {
+      color: var(--color-text-muted);
+    }
+  }
+
+  &__service {
+    margin-bottom: 22px;
+
+    h2 {
+      margin-bottom: 10px;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+  }
+
+  &__slots {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+  }
+
+  &__slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 6px;
+    border: 1px solid var(--color-input-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    font-size: 0.875rem;
+    font-weight: 700;
+
+    small {
+      font-size: 0.688rem;
+      font-weight: 500;
+    }
+
+    &:disabled {
+      background: transparent;
+      color: var(--color-text-muted);
+      cursor: not-allowed;
+    }
+
+    &[aria-pressed='true'] {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+      color: #fff;
+    }
+  }
+
+  &__fields {
+    border: none;
+
+    legend {
+      @include m.visually-hidden;
+    }
+  }
+
+  &__privacy {
+    margin-bottom: 20px;
+    color: var(--color-text-muted);
+    font-size: 0.813rem;
+  }
+
+  &__actions {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 10px;
+
+    .btn {
+      padding: 13px;
+    }
+  }
+
+  &__done {
+    padding: 36px 24px;
+    text-align: center;
+
+    > svg {
+      margin: 0 auto 12px;
+      color: var(--color-primary);
+    }
+  }
+
+  &__summary {
+    margin: 20px 0;
+    padding: 16px 18px;
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    text-align: left;
+  }
+}

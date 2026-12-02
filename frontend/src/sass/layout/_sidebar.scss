@@ -121,6 +121,11 @@
     letter-spacing: 0.02em;
   }
 
+  &__portal {
+    margin-bottom: 10px;
+    border: 1px dashed rgb(246 245 240 / 30%);
+  }
+
   &__footer {
     border-top: 1px solid rgb(246 245 240 / 14%);
     padding-top: 14px;

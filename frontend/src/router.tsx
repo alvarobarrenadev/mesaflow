@@ -1,15 +1,16 @@
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import { createBrowserRouter, type RouteObject } from 'react-router'
 
 import { RequireStaff } from './auth/guards'
 import { PanelLayout } from './layouts/PanelLayout'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PanelHomePage } from './pages/PanelHomePage'
+import { PortalPage } from './pages/PortalPage'
 import { ReservationsPage } from './pages/ReservationsPage'
 
 export const routes: RouteObject[] = [
-  // The public portal (spec 007) will replace this redirect.
-  { path: '/', element: <Navigate to="/login" replace /> },
+  { path: '/', element: <PortalPage /> },
+  { path: '/reservar', element: <PortalPage /> },
   { path: '/login', element: <LoginPage /> },
   {
     path: '/panel',

@@ -76,13 +76,6 @@ describe('authentication flow', () => {
     expect(router.state.location.pathname).toBe('/login')
   })
 
-  it('redirects / to /login until the public portal exists', async () => {
-    fakeBackend()
-    const { router } = renderApp('/')
-    await screen.findByRole('heading', { name: 'Acceder al panel' })
-    expect(router.state.location.pathname).toBe('/login')
-  })
-
   it('shows a generic error for wrong credentials', async () => {
     fakeBackend()
     renderApp('/login')

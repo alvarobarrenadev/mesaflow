@@ -32,4 +32,7 @@ esac
 MESAFLOW_STAFF_PASSWORD="${E2E_STAFF_PASSWORD:-E2e-Panel-2026!}" \
   "$PYTHON" manage.py create_staff e2e_staff --email e2e@example.com \
   --first-name Elena --last-name Marín
+# Repeated runs share the IP: start without accumulated attempts.
+"$PYTHON" manage.py shell -c \
+  "from apps.core.models import RateLimitBucket; RateLimitBucket.objects.all().delete()"
 exec "$PYTHON" manage.py runserver "127.0.0.1:${E2E_API_PORT:-8010}" --noreload
