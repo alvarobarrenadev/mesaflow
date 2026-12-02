@@ -84,7 +84,7 @@ test('every page fits 390, 768 and 1440 px, passes axe and respects the CSP', as
   expect(problems).toEqual([])
 })
 
-test('booking form works with the keyboard only', async ({ page }) => {
+test('booking form works with the keyboard and protects unsaved changes', async ({ page }) => {
   await login(page)
   const trigger = page.getByRole('button', { name: 'Nueva reserva' })
   await trigger.focus()
@@ -100,6 +100,10 @@ test('booking form works with the keyboard only', async ({ page }) => {
     expect(outside).toBe(false)
   }
   await dialog.getByLabel('Nombre').fill('Teclado')
+  // Outside the panel: unsaved changes are still protected.
+  await page.mouse.click(100, 300)
+  await page.getByRole('button', { name: 'Seguir editando' }).press('Enter')
+  await expect(dialog.getByLabel('Nombre')).toHaveValue('Teclado')
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Descartar' }).press('Enter')
   await expect(dialog).toBeHidden()

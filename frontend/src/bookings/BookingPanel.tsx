@@ -48,7 +48,12 @@ export function BookingPanelProvider({ children }: { children: ReactNode }) {
         {!view && message}
       </div>
       {view && (
-        <Modal className="drawer" labelledBy="booking-panel-title" onClose={requestClose}>
+        <Modal
+          className="drawer"
+          labelledBy="booking-panel-title"
+          onClose={requestClose}
+          closeOnBackdrop
+        >
           <header className="drawer__header">
             <h2 id="booking-panel-title">{TITLES[view.mode]}</h2>
             <button type="button" className="icon-btn" aria-label="Cerrar panel" onClick={requestClose}>

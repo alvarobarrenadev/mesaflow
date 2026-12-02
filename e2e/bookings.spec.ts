@@ -25,7 +25,9 @@ test('manual booking: create, find, edit, see in calendar and cancel', async ({ 
   await edit.getByLabel('Observaciones').fill('Trona')
   await edit.getByRole('button', { name: 'Guardar cambios' }).click()
   await expect(detail.getByText('21:00–22:30')).toBeVisible()
-  await page.keyboard.press('Escape')
+  await detail.getByRole('heading', { name: 'Detalle de la reserva' }).click()
+  await expect(detail).toBeVisible()
+  await page.mouse.click(100, 300)
   await expect(detail).toBeHidden()
 
   await page.getByLabel('Buscar reservas').fill(customer)

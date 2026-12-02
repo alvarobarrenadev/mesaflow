@@ -4,12 +4,16 @@ interface ModalProps {
   labelledBy: string
   className: string
   onClose: () => void
+  /** Only for dialogs without padding: a click on it would also count as outside. */
+  closeOnBackdrop?: boolean
   children: ReactNode
 }
 
 /** Native modal dialog: focus trap, Escape and focus return come from the browser. */
-export function Modal({ labelledBy, className, onClose, children }: ModalProps) {
+export function Modal({ labelledBy, className, onClose, closeOnBackdrop, children }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  // Selecting text and releasing outside must not close: the press has to start there too.
+  const pressedBackdrop = useRef(false)
 
   useEffect(() => {
     const dialog = ref.current
@@ -26,6 +30,12 @@ export function Modal({ labelledBy, className, onClose, children }: ModalProps) 
       ref={ref}
       className={className}
       aria-labelledby={labelledBy}
+      onPointerDown={(event) => {
+        pressedBackdrop.current = event.target === event.currentTarget
+      }}
+      onClick={(event) => {
+        if (closeOnBackdrop && pressedBackdrop.current && event.target === event.currentTarget) onClose()
+      }}
       onCancel={(event) => {
         // The parent decides: it may need to warn about unsaved changes.
         event.preventDefault()
