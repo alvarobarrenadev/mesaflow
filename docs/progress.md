@@ -24,7 +24,7 @@ Fecha / fase / requisitos / cambios / comandos exactos / resultados reales / inc
   - Smoke manual same-origin vía `vite preview` (4173) → Django (8000): deep link `/panel/spike/deep` 200 HTML; health ok; login sin CSRF 403; login 200 con `sessionid`/`csrftoken` HttpOnly, SameSite=Lax, sesión 8 h; me 200; escritura 201 con offset +01:00; solape 409; POST sin CSRF 403; lectura persistente; logout 204; me tras logout y cookie antigua 403.
   - `check --deploy` (prod, variables simuladas) → solo W004/W008, excepciones documentadas (D23).
   - Settings: prod sin SECRET_KEY o sin ALLOWED_HOSTS → ImproperlyConfigured; test con host remoto → ImproperlyConfigured.
-- Incidencias: PG 14 instalado inicialmente era incompatible con Django 6.1; el usuario instaló PG 19 (D21). `MAILERS` del scaffold generaba mail.E001; eliminado (D23).
+- Incidencias: PG 14 instalado inicialmente era incompatible con Django 6.1; se sustituyó por PG 19 (D21). `MAILERS` del scaffold generaba mail.E001; eliminado (D23).
 - Gate: ver fase Neon.
 
 ### 02/12/2026 · 001-deployment-spike · fase Neon (T05 parcial)
@@ -37,6 +37,22 @@ Fecha / fase / requisitos / cambios / comandos exactos / resultados reales / inc
 - Gate G001: **parcial**. Superado: sesión, CSRF, escritura PostgreSQL local y Neon, migración btree_gist en ambos, deep link SPA local, coste 0 €. Pendiente: verificación en Vercel (T22 en nube) en 011 antes de la entrega.
 - Limpieza pendiente: el proyecto Neon `mesaflow-spike` contiene la tabla del spike; para la demo final crear proyecto/DB nueva o recrearla, nunca reutilizar el historial del spike (D20).
 
+### 02/12/2026 · 002-foundation
+
+- Requisitos: R01, R18 (AC01; T01–T02).
+- Backend: app `spike` y sus migraciones eliminadas; DB local recreada (`dropdb`/`createdb`) y `migrate` desde cero sin rastro del spike en `showmigrations`. Grupos `staff_restaurant` y `restaurant_admin` por migración de datos; permisos `IsRestaurantStaff` (por defecto en DRF) e `IsRestaurantAdmin`; usuario sin grupo o inactivo recibe el mismo 401 genérico en login y 403 en `me`; admin de Django solo para superusuarios; comando `create_staff` (contraseña por variable de entorno o interactiva, validadores de Django, sin contraseñas por defecto); 404/500 JSON bajo `/api/`.
+- Frontend: cliente `fetch` same-origin con token CSRF en memoria (reintento único ante `csrf_failed`) y `ApiError` normalizado; React Router (`/login`, `/panel` protegido, `/` → `/login`, 404); TanStack Query para la sesión, logout que vacía la caché; layout privado según diseño (sidebar 260 px, off-canvas por debajo de 860 px con overlay y Escape, topbar sticky); login con usuario, mostrar contraseña y error genérico; página «Sin acceso» para cuenta sin rol; tokens SCSS y fuentes locales.
+- Dependencias añadidas: react-router 8.5.3, @tanstack/react-query 5.108.4, lucide-react 1.85.0; dev: vitest 5.1.2, jsdom 31.0.1, @testing-library/react 16.3.3, user-event 14.6.13, jest-dom 8.0.0, @playwright/test 1.65.1.
+- Comandos y resultados reales:
+  - `pytest` → 19 passed (health; cookie CSRF; login por rol; errores genéricos para contraseña errónea, usuario inexistente, sin grupo e inactivo; `me` con y sin rol; rol retirado a mitad de sesión → 403; logout invalida sesión y cookie antigua; sesión persistente; rotación de clave de sesión y de CSRF en login; POST sin CSRF o con token inválido → 403 `csrf_failed`; sesión expirada → 403 `not_authenticated`; validación; 404 JSON; admin restringido; `create_staff`).
+  - `ruff check`, `ruff format --check`, `manage.py check`, `makemigrations --check --dry-run` → OK.
+  - `pnpm lint` → 0 avisos. `pnpm build` → OK. `pnpm test` → 15 passed (cliente HTTP: CSRF previo a escrituras, reintento único, errores normalizados, red caída; flujo: redirección de anónimo, `/` → login, error genérico, mostrar contraseña, login con CSRF y retorno a la ruta pedida, logout con caché vacía, recarga con sesión, `/login` con sesión, cuenta sin rol, 404 privado).
+  - `pnpm test:e2e` (Chromium, Django 8010 + `vite preview` 4174, DB `mesaflow_e2e`) → 3 passed: ruta privada → login, error genérico, login, cookie `sessionid` HttpOnly/SameSite=Lax, recarga mantiene sesión, logout, `/panel` vuelve a login y `me` 403; login sin CSRF 403 `csrf_failed`; móvil 390 px con menú off-canvas que se cierra con Escape y devuelve el foco.
+  - Revisión visual con capturas 1440 y 390 px frente al diseño de referencia (login y shell).
+- CI: `.github/workflows/ci.yml` (PostgreSQL 19 como servicio, backend, frontend y E2E). **No ejecutado en GitHub** (sin push); sus pasos se han ejecutado en local con los resultados anteriores.
+- Decisiones: D25–D27. Pendiente de integración: rate limit de login (004, D26), edición de perfil propio (009, D25).
+- Gate 002: **superado** en local (AC01).
+
 ## Spec activa
 
-`002-foundation` — en curso. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011).
+`003-restaurant-configuration` — en curso. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002 cerrada.
