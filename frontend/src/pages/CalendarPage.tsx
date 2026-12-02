@@ -6,7 +6,7 @@ import classicTheme from '@fullcalendar/react/themes/classic'
 import timeGridPlugin from '@fullcalendar/react/timegrid'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import '@fullcalendar/react/skeleton.css'
 import '@fullcalendar/react/themes/classic/theme.css'
@@ -35,6 +35,7 @@ const PLUGINS = [dayGridPlugin, timeGridPlugin, interactionPlugin, classicTheme]
 export function CalendarPage() {
   const openPanel = useBookingPanel()
   const calendar = useRef<CalendarRef>(null)
+  const container = useRef<HTMLElement>(null)
   const [initialView] = useState(() =>
     window.matchMedia('(max-width: 860px)').matches ? 'timeGridDay' : 'timeGridWeek',
   )
@@ -48,6 +49,15 @@ export function CalendarPage() {
     enabled: Boolean(range.start),
     placeholderData: keepPreviousData,
   })
+
+  // FullCalendar has no option for this: without bookings, nothing inside its scroll area takes
+  // focus and the keyboard could not scroll it. Its table roles only allow focus on a row.
+  useEffect(() => {
+    for (const element of container.current?.querySelectorAll<HTMLElement>('div') ?? []) {
+      if (!['auto', 'scroll'].includes(getComputedStyle(element).overflowY)) continue
+      element.querySelector<HTMLElement>('[role="row"]')?.setAttribute('tabindex', '0')
+    }
+  }, [range])
 
   const isMonth = range.view === 'dayGridMonth'
   const bookings = (data?.events ?? []).map((booking) => ({
@@ -140,7 +150,12 @@ export function CalendarPage() {
 
       {isError && <ErrorAlert>{error.message}</ErrorAlert>}
 
-      <section className="card calendar" aria-label="Calendario de reservas" aria-busy={isFetching}>
+      <section
+        ref={container}
+        className="card calendar"
+        aria-label="Calendario de reservas"
+        aria-busy={isFetching}
+      >
         <FullCalendar
           ref={calendar}
           plugins={PLUGINS}

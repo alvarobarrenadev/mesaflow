@@ -84,6 +84,23 @@ test('every page fits 390, 768 and 1440 px, passes axe and respects the CSP', as
   expect(problems).toEqual([])
 })
 
+test('an empty calendar scrolls with the keyboard', async ({ page }) => {
+  await login(page)
+  await page.route(/\/api\/bookings\/calendar\//, (route) =>
+    route.fulfill({ json: { events: [], closed_periods: [] } }),
+  )
+  await page.goto('/panel/calendario')
+  const row = page.locator('.calendar [role="row"][tabindex="0"]')
+  await expect(row).toBeVisible()
+  const top = async () => (await row.boundingBox())!.y
+  // Focusing also moves the page: measure once it settles.
+  await row.focus()
+  await page.waitForTimeout(500)
+  const before = await top()
+  await page.keyboard.press('ArrowUp')
+  await expect.poll(top).toBeGreaterThan(before)
+})
+
 test('booking form works with the keyboard and protects unsaved changes', async ({ page }) => {
   await login(page)
   const trigger = page.getByRole('button', { name: 'Nueva reserva' })

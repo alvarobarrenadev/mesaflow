@@ -6,6 +6,8 @@ test('floor plan: book a table at a chosen hour and see it reserved', async ({ p
   const customer = `Plano E2E ${Date.now()}`
   await login(page)
   await page.getByRole('link', { name: 'Plano de mesas', exact: true }).click()
+  // The dashboard has the same date picker: wait until the navigation finishes.
+  await expect(page.getByRole('heading', { level: 1, name: 'Plano de mesas' })).toBeVisible()
   await page.getByLabel('Fecha consultada').fill(nextWednesday())
   await page.getByLabel('Hora consultada').fill('22:00')
   await page.getByRole('button', { name: 'Terraza', exact: true }).click()
