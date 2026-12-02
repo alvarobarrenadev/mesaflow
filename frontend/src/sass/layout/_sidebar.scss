@@ -93,16 +93,6 @@
       background: rgb(246 245 240 / 14%);
     }
 
-    &--soon {
-      color: rgb(246 245 240 / 45%);
-      cursor: default;
-
-      &:hover {
-        color: rgb(246 245 240 / 45%);
-        background: transparent;
-      }
-    }
-
     span:first-of-type {
       flex: 1;
       min-width: 0;
@@ -110,15 +100,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-  }
-
-  &__badge {
-    font-size: 0.594rem;
-    font-weight: 700;
-    background: rgb(246 245 240 / 12%);
-    padding: 2px 6px;
-    border-radius: 5px;
-    letter-spacing: 0.02em;
   }
 
   &__portal {

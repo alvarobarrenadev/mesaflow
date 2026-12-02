@@ -37,20 +37,12 @@ export function Sidebar({ id, user, open, onClose, onLogout, loggingOut }: Sideb
 
       <nav className="sidebar__menu" aria-label="Secciones del panel">
         <ul className="sidebar__nav">
-          {NAV_ITEMS.map(({ label, to, icon: Icon, soon }) => (
+          {NAV_ITEMS.map(({ label, to, icon: Icon }) => (
             <li key={to}>
-              {soon ? (
-                <span className="sidebar__link sidebar__link--soon" aria-disabled="true">
-                  <Icon size={18} aria-hidden="true" />
-                  <span>{label}</span>
-                  <span className="sidebar__badge">PRONTO</span>
-                </span>
-              ) : (
-                <NavLink to={to} end className="sidebar__link" onClick={onClose}>
-                  <Icon size={18} aria-hidden="true" />
-                  <span>{label}</span>
-                </NavLink>
-              )}
+              <NavLink to={to} end className="sidebar__link" onClick={onClose}>
+                <Icon size={18} aria-hidden="true" />
+                <span>{label}</span>
+              </NavLink>
             </li>
           ))}
         </ul>

@@ -32,6 +32,9 @@ esac
 MESAFLOW_STAFF_PASSWORD="${E2E_STAFF_PASSWORD:-E2e-Panel-2026!}" \
   "$PYTHON" manage.py create_staff e2e_staff --email e2e@example.com \
   --first-name Elena --last-name Marín
+MESAFLOW_STAFF_PASSWORD="${E2E_STAFF_PASSWORD:-E2e-Panel-2026!}" \
+  "$PYTHON" manage.py create_staff e2e_admin --email e2e-admin@example.com \
+  --first-name Adela --last-name Ruiz --admin
 # Repeated runs share the IP: start without accumulated attempts.
 "$PYTHON" manage.py shell -c \
   "from apps.core.models import RateLimitBucket; RateLimitBucket.objects.all().delete()"

@@ -13,8 +13,6 @@ export interface NavItem {
   label: string
   to: string
   icon: LucideIcon
-  /** Screens not built yet are shown disabled, as in the approved design. */
-  soon?: boolean
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -22,9 +20,9 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Calendario', to: '/panel/calendario', icon: CalendarDays },
   { label: 'Reservas', to: '/panel/reservas', icon: ListChecks },
   { label: 'Plano de mesas', to: '/panel/plano', icon: LayoutGrid },
-  { label: 'Gestión de mesas', to: '/panel/mesas', icon: Table2, soon: true },
-  { label: 'Horarios', to: '/panel/horarios', icon: Clock, soon: true },
-  { label: 'Configuración', to: '/panel/configuracion', icon: Settings, soon: true },
+  { label: 'Gestión de mesas', to: '/panel/mesas', icon: Table2 },
+  { label: 'Horarios', to: '/panel/horarios', icon: Clock },
+  { label: 'Configuración', to: '/panel/configuracion', icon: Settings },
 ]
 
 export interface PageMeta {

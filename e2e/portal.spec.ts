@@ -1,6 +1,6 @@
-import { type APIRequestContext, type Page, expect, test } from '@playwright/test'
+import { type Page, expect, test } from '@playwright/test'
 
-import { login, nextWednesday } from './helpers'
+import { login, nextWednesday, staffPost } from './helpers'
 
 async function chooseSchedule(page: Page, date: string, time: string) {
   await page.getByLabel('Fecha').fill(date)
@@ -12,14 +12,6 @@ async function fillContact(page: Page, customer: string) {
   await page.getByLabel('Nombre completo').fill(customer)
   await page.getByLabel('Correo electrónico').fill('portal@example.invalid')
   await page.getByLabel('Teléfono').fill('600 000 002')
-}
-
-async function staffPost(request: APIRequestContext, path: string, data: object) {
-  const { csrf_token } = await (await request.get('/api/auth/csrf/')).json()
-  return request.post(path, {
-    data,
-    headers: { 'X-CSRFToken': csrf_token, 'Idempotency-Key': crypto.randomUUID() },
-  })
 }
 
 test('public booking without account appears in the panel', async ({ page }) => {

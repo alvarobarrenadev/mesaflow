@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Eye, Pencil, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 
 import { getBookings } from '../api/bookings'
 import { BookingFilters } from '../bookings/BookingFilters'
@@ -14,8 +15,10 @@ const NO_FILTERS = { search: '', date: '', zone: '', table: '', status: '' }
 
 export function ReservationsPage() {
   const openPanel = useBookingPanel()
-  const [filters, setFilters] = useState(NO_FILTERS)
-  const [search, setSearch] = useState('')
+  // Only references arrive in the URL (conflict links), never personal data.
+  const [params] = useSearchParams()
+  const [search, setSearch] = useState(() => params.get('ref') ?? '')
+  const [filters, setFilters] = useState(() => ({ ...NO_FILTERS, search }))
   const [page, setPage] = useState(1)
 
   const change = (changes: Partial<typeof NO_FILTERS>) => {

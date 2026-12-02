@@ -29,6 +29,12 @@ export async function login(credentials: Credentials): Promise<User> {
   return data.user
 }
 
+export function updateProfile(
+  body: Pick<User, 'first_name' | 'last_name' | 'email'>,
+): Promise<User> {
+  return apiFetch<User>('PATCH', '/api/auth/me/', { body })
+}
+
 export async function logout(): Promise<void> {
   try {
     await apiFetch<void>('POST', '/api/auth/logout/')

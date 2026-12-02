@@ -18,6 +18,10 @@ export interface TableSummary {
   zone: Zone
 }
 
+export interface RestaurantTable extends TableSummary {
+  is_active: boolean
+}
+
 export interface BookingEvent {
   id: number
   reference: string
@@ -140,8 +144,7 @@ export const getCalendar = (params: Params, signal?: AbortSignal) =>
 
 export type TableState = 'AVAILABLE' | 'RESERVED' | 'OCCUPIED' | 'DISABLED'
 
-export interface FloorTable extends TableSummary {
-  is_active: boolean
+export interface FloorTable extends RestaurantTable {
   state: TableState
   current_booking: BookingEvent | null
   upcoming: BookingEvent[]
@@ -164,7 +167,7 @@ export const getAvailability = (params: Params, signal?: AbortSignal) =>
   apiFetch<Availability>('GET', withParams('/api/availability/', params), { signal })
 
 export const getTables = (signal?: AbortSignal) =>
-  apiFetch<(TableSummary & { is_active: boolean })[]>('GET', '/api/tables/', { signal })
+  apiFetch<RestaurantTable[]>('GET', '/api/tables/', { signal })
 
 /** A replayed creation returns only the minimal original result, without id. */
 export const createBooking = (body: BookingInput, idempotencyKey: string) =>

@@ -3,11 +3,14 @@ import { createBrowserRouter, type RouteObject } from 'react-router'
 import { RequireStaff } from './auth/guards'
 import { PanelLayout } from './layouts/PanelLayout'
 import { FloorPlanPage } from './pages/FloorPlanPage'
+import { HoursPage } from './pages/HoursPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PanelHomePage } from './pages/PanelHomePage'
 import { PortalPage } from './pages/PortalPage'
 import { ReservationsPage } from './pages/ReservationsPage'
+import { SettingsPage } from './pages/SettingsPage'
+import { TablesPage } from './pages/TablesPage'
 
 export const routes: RouteObject[] = [
   { path: '/', element: <PortalPage /> },
@@ -40,6 +43,21 @@ export const routes: RouteObject[] = [
             path: 'plano',
             element: <FloorPlanPage />,
             handle: { meta: { title: 'Plano de mesas', subtitle: 'Estado de las mesas por zona' } },
+          },
+          {
+            path: 'mesas',
+            element: <TablesPage />,
+            handle: { meta: { title: 'Gestión de mesas', subtitle: 'Capacidad, zona y estado' } },
+          },
+          {
+            path: 'horarios',
+            element: <HoursPage />,
+            handle: { meta: { title: 'Horarios', subtitle: 'Turnos, duración y cierres' } },
+          },
+          {
+            path: 'configuracion',
+            element: <SettingsPage />,
+            handle: { meta: { title: 'Configuración', subtitle: 'Datos del local y perfil' } },
           },
           {
             path: '*',
