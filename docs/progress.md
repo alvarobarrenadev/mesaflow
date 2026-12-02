@@ -90,6 +90,19 @@ Fecha / fase / requisitos / cambios / comandos exactos / resultados reales / inc
 - Decisiones: D32–D33. Pendiente de integración: sección de recurrencia y datos de serie (006).
 - Gate 005: **superado** en local.
 
+### 02/12/2026 · 006-recurring-bookings
+
+- Requisitos: R06 (AC06, AC07).
+- Cambios: modelo `RecurringBooking`, `series` y `occurrence_index` en `Booking`, idempotencia con reserva o serie (exactamente una) y constraints en DB; `POST /api/bookings/recurring/preview/` y `POST /api/bookings/recurring/`, atómico y con el mutex común; búsqueda por referencia de serie. Interfaz: recurrencia en el alta con comprobación automática de fechas, confirmación bloqueada si hay conflicto, referencias tras crear, datos de serie en el detalle y distintivo en el listado.
+- Comandos y resultados reales:
+  - `pytest` → 234 passed (22 nuevos): T11 con cambio de hora del 28/03/2027 (misma hora local, distinto offset), T12 con conflicto en la tercera fecha, fallo a mitad de escritura revertido por completo, mesa automática y fija, límites 2–8 y 90 días, repetición idempotente, edición y cancelación individual, permisos y CSRF.
+  - Carreras con conexiones independientes (serie frente a reserva individual, dos series, y las de 004): 10 ejecuciones seguidas → 6 passed en todas.
+  - DB temporal vacía: `migrate`, reversión a `bookings 0001` y nueva aplicación → OK. DB eliminada. Migración aplicada en la DB local de desarrollo.
+  - `ruff check`, `ruff format --check`, `makemigrations --check` → OK. `pnpm lint` sin avisos; `pnpm test` → 20 passed; `pnpm build` → OK; `pnpm test:e2e` → 6 passed, dos ejecuciones seguidas.
+  - Revisión visual con capturas a 1280 px del formulario con conflicto y del listado. Sin revisión específica en móvil (pendiente de 011).
+- Decisión: D34.
+- Gate 006: **superado** en local.
+
 ## Spec activa
 
-`006-recurring-bookings` — pendiente de iniciar. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002 a 005 cerradas.
+`007-public-portal` — pendiente de iniciar. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002 a 006 cerradas.
