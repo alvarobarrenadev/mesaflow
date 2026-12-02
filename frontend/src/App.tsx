@@ -1,9 +1,7 @@
+import { SpikePage } from './spike/SpikePage'
+
 function App() {
-  return (
-    <>
-      
-    </>
-  )
+  return <SpikePage />
 }
 
 export default App
