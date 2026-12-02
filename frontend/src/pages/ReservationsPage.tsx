@@ -93,7 +93,7 @@ export function ReservationsPage() {
             text={
               filtered
                 ? 'No se encontraron reservas con estos filtros.'
-                : 'Crea la primera con el botón «Nueva reserva».'
+                : 'Crea la primera con el botón "Nueva reserva".'
             }
           />
         )}
