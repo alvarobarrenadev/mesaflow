@@ -11,3 +11,6 @@ extend-exclude = ["*/migrations/*"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "DJ"]
+
+[tool.vercel]
+entrypoint = "config.wsgi:application"
