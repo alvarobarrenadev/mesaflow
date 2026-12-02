@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "django.contrib.postgres",
     "rest_framework",
     "apps.core",
+    "apps.accounts",
 ]
 
 MIDDLEWARE = [
