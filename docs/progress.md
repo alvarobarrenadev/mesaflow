@@ -25,9 +25,18 @@ Fecha / fase / requisitos / cambios / comandos exactos / resultados reales / inc
   - `check --deploy` (prod, variables simuladas) → solo W004/W008, excepciones documentadas (D23).
   - Settings: prod sin SECRET_KEY o sin ALLOWED_HOSTS → ImproperlyConfigured; test con host remoto → ImproperlyConfigured.
 - Incidencias: PG 14 instalado inicialmente era incompatible con Django 6.1; el usuario instaló PG 19 (D21). `MAILERS` del scaffold generaba mail.E001; eliminado (D23).
-- Gate: **no superado**. Falta el despliegue real (001-T05), que requiere autorización: cuenta/proyecto Vercel Hobby, proyecto Neon Free PG 19 para el spike, push a GitHub y migración en Neon.
-- Próxima acción: solicitar autorización (CP1).
+- Gate: ver fase Neon.
+
+### 02/12/2026 · 001-deployment-spike · fase Neon (T05 parcial)
+
+- Neon Free: proyecto `mesaflow-spike` (PG 19, eu-central-1); URLs en `backend/.env.spike` (ignorado).
+- `migrate` con URL directa y `DJANGO_SETTINGS_MODULE=config.settings.prod` → OK. Servidor `19.0`, `btree_gist 1.9`. Usuario temporal `spike_demo` (contraseña aleatoria, no registrada).
+- Pooler (PgBouncer transacción): `select_for_update()` dentro de `atomic` bloquea entre conexiones (segunda espera 1,56 s con lock retenido 1,5 s) → mutex singleton de BR05 viable. 5 consultas secuenciales ≈144 ms desde WSL.
+- Smoke HTTP Django local → Neon pooled: health 200 (0,25 s), login sin CSRF 403, login 200 (0,70 s), me 200, escritura 201 (0,38 s), solape 409 por constraint GiST en Neon, POST sin CSRF 403, lectura persistente, logout 204, me tras logout y cookie antigua 403. Sin trazas en log.
+- Vercel: despliegue aplazado al final (011-T05) para no consumir recursos durante el desarrollo. `vercel.json` preparado; fallback SPA y entrypoint Django siguen sin verificar en Vercel, al igual que cookies Secure/HTTPS, cabeceras de proxy y cold start de función.
+- Gate G001: **parcial**. Superado: sesión, CSRF, escritura PostgreSQL local y Neon, migración btree_gist en ambos, deep link SPA local, coste 0 €. Pendiente: verificación en Vercel (T22 en nube) en 011 antes de la entrega.
+- Limpieza pendiente: el proyecto Neon `mesaflow-spike` contiene la tabla del spike; para la demo final crear proyecto/DB nueva o recrearla, nunca reutilizar el historial del spike (D20).
 
 ## Spec activa
 
-`001-deployment-spike` — fase local completada (T01–T04); T05 pendiente de autorización para recursos externos. Specs 002–011 pendientes.
+`002-foundation` — en curso. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011).
