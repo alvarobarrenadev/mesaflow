@@ -77,6 +77,19 @@ Fecha / fase / requisitos / cambios / comandos exactos / resultados reales / inc
 - Decisiones: D28–D31. Pendiente de integración: AC09 en interfaz (009); T20 y T19 (007); series (006).
 - Gate 004: **superado** en local.
 
+### 02/12/2026 · 005-calendar-reservations
+
+- Requisitos: R05, R07, R08, R14 (AC05, AC08, AC13).
+- Cambios: API de listado paginado con búsqueda y filtros, y de calendario por rango (máximo 42 días) con periodos cerrados. Interfaz: panel lateral de alta, detalle y edición con `<dialog>` nativo, acciones de estado con confirmación, aviso de cambios sin guardar, idempotencia por intento y versión congelada al abrir el formulario; listado; calendario día/semana/mes con filtros y alta desde una hora.
+- Dependencias: @fullcalendar/react 7.1.5, temporal-polyfill 1.0.9.
+- Comandos y resultados reales:
+  - `pytest` → 212 passed (11 nuevos, T18: orden, paginación, búsqueda, filtros, rango semiabierto, turnos, cierres, número de consultas acotado, permisos).
+  - `pnpm lint` sin avisos; `pnpm test` → 19 passed; `pnpm build` → OK.
+  - `pnpm test:e2e` → 5 passed: alta manual, edición, búsqueda, calendario en las tres vistas, cancelación y alta desde el calendario, además de los de autenticación.
+  - Comprobación en navegador a 1440 y 390 px: clic en una hora de las vistas semana y día prellena fecha y hora; sin desbordamiento horizontal. Corregidos colores de estado, color de cierres, título semanal y aviso persistente.
+- Decisiones: D32–D33. Pendiente de integración: sección de recurrencia y datos de serie (006).
+- Gate 005: **superado** en local.
+
 ## Spec activa
 
-`005-calendar-reservations` — en curso. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002, 003 y 004 cerradas.
+`006-recurring-bookings` — pendiente de iniciar. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002 a 005 cerradas.
