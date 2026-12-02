@@ -19,11 +19,14 @@ from .serializers import (
     BookingUpdateSerializer,
     CalendarQuery,
     PublicBookingSerializer,
+    SeriesPreviewSerializer,
+    SeriesSerializer,
     StaffBookingSerializer,
     VersionSerializer,
     availability_payload,
     booking_detail,
     booking_event,
+    series_preview,
 )
 
 
@@ -116,9 +119,35 @@ class BookingCalendarView(APIView):
 
 
 @method_decorator(never_cache, name="dispatch")
+class SeriesPreviewView(APIView):
+    def post(self, request):
+        data = validated(SeriesPreviewSerializer, request.data)
+        return Response(series_preview(services.preview_series(data), data["time"]))
+
+
+@method_decorator(never_cache, name="dispatch")
+class SeriesView(APIView):
+    def post(self, request):
+        key = idempotency_key(request)
+        data = validated(SeriesSerializer, request.data)
+        series, bookings, replay = services.create_series(
+            data, idempotency_key=key, user=request.user
+        )
+        if replay:
+            return Response(replay)
+        return Response(
+            {
+                "series_reference": series.reference,
+                "bookings": [booking_detail(booking) for booking in bookings],
+            },
+            status=201,
+        )
+
+
+@method_decorator(never_cache, name="dispatch")
 class BookingDetailView(APIView):
     def get(self, request, pk):
-        booking = get_object_or_404(Booking.objects.select_related("table"), pk=pk)
+        booking = get_object_or_404(Booking.objects.select_related("table", "series"), pk=pk)
         return Response(booking_detail(booking))
 
     def patch(self, request, pk):

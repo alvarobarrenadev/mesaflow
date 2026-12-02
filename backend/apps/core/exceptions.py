@@ -22,6 +22,7 @@ DEFAULT_MESSAGES = {
     "booking_conflict": "Ya no hay una mesa disponible para ese horario.",
     "stale_version": "La reserva ha cambiado. Recárgala y revisa los datos.",
     "invalid_transition": "La acción no está permitida en el estado actual de la reserva.",
+    "series_conflict": "Alguna fecha de la serie no está disponible. No se ha creado ninguna.",
     "idempotency_conflict": "Esta solicitud ya se envió con otros datos.",
     "table_conflict": "Hay reservas activas afectadas por el cambio de la mesa.",
     "schedule_conflict": "Hay reservas activas afectadas por el cambio de horario.",

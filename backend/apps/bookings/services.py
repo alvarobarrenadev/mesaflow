@@ -25,6 +25,7 @@ from .models import (
     Booking,
     IdempotencyRecord,
     Origin,
+    RecurringBooking,
     Status,
 )
 
@@ -217,6 +218,17 @@ def creation_snapshot(booking: Booking) -> dict:
     }
 
 
+def _find_replay(scope: str, key, digest: str) -> IdempotencyRecord | None:
+    record = (
+        IdempotencyRecord.objects.select_related("booking", "series")
+        .filter(scope=scope, key=key)
+        .first()
+    )
+    if record and record.payload_hash != digest:
+        raise ApiError("idempotency_conflict", status_code=409)
+    return record
+
+
 def create_booking(data: dict, *, idempotency_key, user=None) -> tuple[Booking, dict | None]:
     """Create a booking. ``user`` is None for the public portal.
 
@@ -227,14 +239,7 @@ def create_booking(data: dict, *, idempotency_key, user=None) -> tuple[Booking, 
     scope = "public_create" if public else f"staff:{user.pk}:create"
     digest = payload_hash(data)
     with availability_write() as settings:
-        record = (
-            IdempotencyRecord.objects.select_related("booking")
-            .filter(scope=scope, key=idempotency_key)
-            .first()
-        )
-        if record:
-            if record.payload_hash != digest:
-                raise ApiError("idempotency_conflict", status_code=409)
+        if record := _find_replay(scope, idempotency_key, digest):
             return record.booking, {
                 **record.response_snapshot,
                 "replayed": True,
@@ -271,11 +276,122 @@ def create_booking(data: dict, *, idempotency_key, user=None) -> tuple[Booking, 
     return booking, None
 
 
+# --- Weekly series (BR06) -----------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Occurrence:
+    date: datetime.date
+    slot: Slot | None = None
+    table: Table | None = None
+    reason: str | None = None
+
+
+def plan_series(data: dict, settings) -> list[Occurrence]:
+    """Evaluate every date of a series without writing.
+
+    Closed days and occupied tables are reported per date; input that can never be booked
+    (past, beyond the horizon, off-grid time, unsuitable table) raises 400.
+    """
+    dates = [
+        data["date"] + datetime.timedelta(weeks=week) for week in range(data["occurrence_count"])
+    ]
+    check_horizon(dates[0], STAFF_HORIZON_DAYS)
+    if dates[-1] > local(clock.now()).date() + datetime.timedelta(days=STAFF_HORIZON_DAYS):
+        raise ApiError(
+            "validation_error",
+            fields={
+                "occurrence_count": [
+                    f"La última fecha supera los {STAFF_HORIZON_DAYS} días de antelación."
+                ]
+            },
+        )
+    return [_plan_occurrence(date, data, settings) for date in dates]
+
+
+def _plan_occurrence(date: datetime.date, data: dict, settings) -> Occurrence:
+    if not service_windows(date):
+        return Occurrence(date, reason="CLOSED")
+    slot = resolve_slot(date, data["time"], settings, STAFF_HORIZON_DAYS)
+    try:
+        table = choose_table(
+            slot.start_at, slot.end_at, data["guests"], table_id=data.get("table_id")
+        )
+    except ApiError as exc:
+        if exc.error_code != "booking_conflict":
+            raise
+        reason = "FULL" if candidate_tables(data["guests"]).exists() else "NO_CAPACITY"
+        return Occurrence(date, slot, reason=reason)
+    return Occurrence(date, slot, table)
+
+
+def preview_series(data: dict) -> list[Occurrence]:
+    return plan_series(data, get_settings())
+
+
+def create_series(
+    data: dict, *, idempotency_key, user
+) -> tuple[RecurringBooking, list[Booking], dict | None]:
+    """Create every occurrence or none. Returns ``(series, bookings, replay)``."""
+    scope = f"staff:{user.pk}:series"
+    digest = payload_hash(data)
+    with availability_write() as settings:
+        if record := _find_replay(scope, idempotency_key, digest):
+            bookings = list(record.series.bookings.order_by("occurrence_index"))
+            return (
+                record.series,
+                bookings,
+                {
+                    **record.response_snapshot,
+                    "replayed": True,
+                    "current_statuses": {b.reference: b.status for b in bookings},
+                },
+            )
+        plan = plan_series(data, settings)
+        conflicts = [
+            {"date": item.date.isoformat(), "reason": item.reason} for item in plan if item.reason
+        ]
+        if conflicts:
+            raise ApiError("series_conflict", status_code=409, details={"conflicts": conflicts})
+        series = RecurringBooking.objects.create(
+            first_date=data["date"],
+            local_time=data["time"],
+            occurrence_count=data["occurrence_count"],
+            created_by=user,
+        )
+        bookings = [
+            Booking.objects.create(
+                table=item.table,
+                guests=data["guests"],
+                start_at=item.slot.start_at,
+                end_at=item.slot.end_at,
+                status=data["status"],
+                origin=Origin.MANUAL,
+                created_by=user,
+                series=series,
+                occurrence_index=index,
+                **{field: data[field] for field in CONTACT_FIELDS},
+            )
+            for index, item in enumerate(plan, start=1)
+        ]
+        IdempotencyRecord.objects.create(
+            scope=scope,
+            key=idempotency_key,
+            payload_hash=digest,
+            series=series,
+            response_snapshot={
+                "series_reference": series.reference,
+                "bookings": [creation_snapshot(booking) for booking in bookings],
+            },
+        )
+    return series, bookings, None
+
+
 # --- Editing and transitions (BR07) -------------------------------------------------
 
 
 def _get_for_update(booking_id: int, version: int) -> Booking:
-    booking = Booking.objects.select_related("table").filter(pk=booking_id).first()
+    booking = Booking.objects.select_related("table", "series").filter(pk=booking_id).first()
     if booking is None:
         raise ApiError("not_found", status_code=404)
     if booking.version != version:

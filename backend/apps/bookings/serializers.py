@@ -4,8 +4,15 @@ from rest_framework import serializers
 
 from apps.restaurant.models import Service, Zone
 
-from .models import MAX_GUESTS, MIN_GUESTS, Booking, Status
-from .services import allowed_actions, local
+from .models import (
+    MAX_GUESTS,
+    MAX_OCCURRENCES,
+    MIN_GUESTS,
+    MIN_OCCURRENCES,
+    Booking,
+    Status,
+)
+from .services import Occurrence, allowed_actions, local
 
 MAX_CALENDAR_DAYS = 42
 
@@ -81,6 +88,23 @@ class StaffBookingSerializer(PublicBookingSerializer):
     )
 
 
+class SeriesSerializer(StaffBookingSerializer):
+    occurrence_count = serializers.IntegerField(
+        min_value=MIN_OCCURRENCES, max_value=MAX_OCCURRENCES
+    )
+
+
+class SeriesPreviewSerializer(SeriesSerializer):
+    """Contact data is accepted but not needed to check the dates."""
+
+    customer_name = serializers.CharField(required=False, allow_blank=True)
+    customer_email = serializers.CharField(required=False, allow_blank=True)
+    customer_phone = serializers.CharField(required=False, allow_blank=True)
+
+    def validate_customer_phone(self, value):
+        return value
+
+
 class BookingUpdateSerializer(PublicBookingSerializer):
     """Use with partial=True; ``version`` is still mandatory."""
 
@@ -119,6 +143,22 @@ def table_summary(table) -> dict:
     return {"id": table.id, "code": table.code, "capacity": table.capacity, "zone": table.zone}
 
 
+def series_preview(plan: list[Occurrence], time) -> dict:
+    occurrences = []
+    for item in plan:
+        entry = {
+            "date": item.date.isoformat(),
+            "time": f"{time:%H:%M}",
+            "available": item.reason is None,
+        }
+        if item.reason:
+            entry["reason"] = item.reason
+        else:
+            entry["table"] = table_summary(item.table)
+        occurrences.append(entry)
+    return {"valid": all(item["available"] for item in occurrences), "occurrences": occurrences}
+
+
 def _iso(value):
     return local(value).isoformat() if value else None
 
@@ -150,7 +190,13 @@ def booking_detail(booking: Booking) -> dict:
         "origin": booking.origin,
         "status": booking.status,
         "notes": booking.notes,
-        "series": None,  # Recurring series arrive with spec 006.
+        "series": booking.series
+        and {
+            "id": booking.series.id,
+            "reference": booking.series.reference,
+            "occurrence_index": booking.occurrence_index,
+            "occurrence_count": booking.series.occurrence_count,
+        },
         "arrived_at": _iso(booking.arrived_at),
         "completed_at": _iso(booking.completed_at),
         "created_at": _iso(booking.created_at),

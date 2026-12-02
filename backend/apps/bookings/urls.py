@@ -8,6 +8,8 @@ urlpatterns = [
     path("availability/", views.StaffAvailabilityView.as_view()),
     path("bookings/", views.BookingCollectionView.as_view()),
     path("bookings/calendar/", views.BookingCalendarView.as_view()),
+    path("bookings/recurring/preview/", views.SeriesPreviewView.as_view()),
+    path("bookings/recurring/", views.SeriesView.as_view()),
     path("bookings/<int:pk>/", views.BookingDetailView.as_view()),
 ] + [
     path(

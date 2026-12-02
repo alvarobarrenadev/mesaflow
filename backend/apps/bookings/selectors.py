@@ -9,11 +9,17 @@ from apps.restaurant.services import windows_by_date
 from .models import Booking, Status
 from .services import day_bounds, local, to_aware
 
-SEARCH_FIELDS = ("reference", "customer_name", "customer_email", "customer_phone")
+SEARCH_FIELDS = (
+    "reference",
+    "series__reference",
+    "customer_name",
+    "customer_email",
+    "customer_phone",
+)
 
 
 def _filtered(filters: dict):
-    bookings = Booking.objects.select_related("table")
+    bookings = Booking.objects.select_related("table", "series")
     for param, lookup in (("table", "table_id"), ("zone", "table__zone"), ("status", "status")):
         if param in filters:
             bookings = bookings.filter(**{lookup: filters[param]})
