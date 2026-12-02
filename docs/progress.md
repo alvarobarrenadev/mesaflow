@@ -152,6 +152,43 @@ Fecha / fase / requisitos / cambios / comandos exactos / resultados reales / inc
 - Decisión: D38.
 - Gate 010: **superado** en local.
 
+### 02/12/2026 · 011-final-validation · fase local (T01–T04)
+
+- Requisitos: R01–R18.
+- Cambios: `seed_demo --bookings`, CSP y cabeceras de la SPA, auditoría E2E de accesibilidad, recorte y CSP, README con guía de demostración y pasos de despliegue. Retirado el README de plantilla de Vite.
+- Comandos y resultados reales:
+  - `pytest` → 284 passed. `tests/test_booking_concurrency.py`, 5 ejecuciones seguidas → 4 passed en todas. `ruff check`, `ruff format --check` y `makemigrations --check` → OK.
+  - `pnpm lint` sin avisos; `pnpm test` → 23 passed; `pnpm build` (tsc y Vite) → OK, también sin `vercel.json` accesible.
+  - `pnpm test:e2e` → 15 passed. T21: portal, login y las siete páginas del panel sin recorte a 390, 640 (equivale a 1280 con zoom al 200 %), 768 y 1440 px; axe WCAG A/AA sin incidencias; sin violaciones de CSP; formulario de reserva con foco contenido y devuelto al cerrar.
+  - Corregido: contraste del rótulo de la barra lateral y nombre accesible de las mesas del plano, que no contenía el texto visible.
+  - T24 en una base temporal vacía: `migrate` → OK; `seed_demo --bookings` → 12 mesas, 60 reservas; segunda ejecución → 0 y 0; constraint `booking_no_overlap` presente. Base eliminada.
+  - `check --deploy` con settings de producción y variables simuladas → solo W004 y W008 (D23).
+  - `pnpm audit` y `pip-audit` sin vulnerabilidades conocidas. Historial de Git sin secretos reales; `.env` y `.env.spike` ignorados.
+- Axe detecta solo parte de los criterios WCAG; no equivale a una certificación. No se ha probado con lector de pantalla.
+- Trazabilidad:
+
+| Criterio | Evidencia automatizada | Estado |
+|---|---|---|
+| AC01 | `test_auth.py`, `auth.spec.ts` | Local |
+| AC02 | `test_booking_engine.py` | Local |
+| AC03 | `test_booking_concurrency.py` | Local |
+| AC04 | `test_booking_engine.py` | Local |
+| AC05 | `test_booking_api.py`, `bookings.spec.ts` | Local |
+| AC06, AC07 | `test_recurring.py`, `bookings.spec.ts` | Local |
+| AC08, AC13 | `test_booking_reads.py`, `bookings.spec.ts` | Local |
+| AC09 | `test_booking_api.py`, `admin.spec.ts` | Local |
+| AC10, AC11 | `test_booking_api.py`, `test_booking_concurrency.py`, `portal.spec.ts` | Local |
+| AC12 | `test_dashboard.py`, `test_floor_plan.py`, `dashboard.spec.ts` | Local |
+| AC14 | `test_restaurant.py`, `admin.spec.ts` | Local |
+| AC15 | `quality.spec.ts`, `auth.spec.ts`, `portal.spec.ts` | Local |
+| AC16 | `test_auth.py`, `test_booking_api.py` | Local |
+| AC17 | T24 en local; T22 en la nube | **Pendiente de despliegue** |
+
+- Requisitos académicos: calendario de disponibilidad (AC02, AC08), evitar solapamientos (AC03, AC04) y reservas recurrentes (AC06, AC07), cubiertos. Extra: panel de gestión.
+- Pendiente: T22 en la nube (pasos en `deployment.md`, apartado 6). La CI no se ha ejecutado en GitHub, sin push.
+- Decisión: D39.
+- Gate 011: **parcial**. Local superado; falta AC17.
+
 ## Spec activa
 
-`011-final-validation` — en curso. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002 a 010 cerradas.
+`011-final-validation` — parte local terminada; pendiente el despliegue (T05) y, con él, el cierre de T06 y del gate de 001. 002 a 010 cerradas.

@@ -115,6 +115,7 @@ mesaflow/
 │   ├── apps/      # Módulos de negocio
 │   └── tests/     # Pruebas automatizadas
 ├── frontend/      # Aplicación React
+├── e2e/           # Pruebas end-to-end con Playwright
 ├── design/        # Referencia visual del producto
 ├── docs/          # Documentación técnica y funcional
 ├── specs/         # Especificaciones de desarrollo
@@ -182,15 +183,15 @@ Edita `backend/.env` y sustituye `SECRET_KEY` por una clave propia. Puedes gener
 .venv/bin/python -c "import secrets; print(secrets.token_urlsafe(50))"
 ```
 
-Aplica las migraciones, carga las mesas de demostración y arranca el servidor:
+Aplica las migraciones, carga los datos de demostración y arranca el servidor:
 
 ```bash
 .venv/bin/python manage.py migrate
-.venv/bin/python manage.py seed_demo
+.venv/bin/python manage.py seed_demo --bookings
 .venv/bin/python manage.py runserver
 ```
 
-`seed_demo` se puede ejecutar varias veces: solo crea lo que falta y no modifica lo existente.
+`seed_demo` crea las 12 mesas. Con `--bookings` añade reservas ficticias para los próximos 14 días. Se puede ejecutar varias veces: solo crea lo que falta y no modifica lo existente.
 
 ### 3. Frontend
 
@@ -231,6 +232,16 @@ Una cuenta sin ninguno de los dos roles no puede entrar al panel. El admin de Dj
 ### 5. Acceder
 
 Abre <http://localhost:5173/login> e inicia sesión con el usuario y la contraseña que creaste. El portal público de reservas está en <http://localhost:5173/> y no necesita cuenta.
+
+### Guía de demostración
+
+1. **Portal público** (`/`): elige fecha, hora y comensales, completa los datos (ficticios) y anota la referencia.
+2. **Reservas** (`/panel/reservas`): busca esa referencia, abre el detalle y cambia su estado.
+3. **Calendario** (`/panel/calendario`): alterna día, semana y mes, y pulsa una hora libre para crear una reserva.
+4. **Serie semanal:** en "Nueva reserva", activa la recurrencia. Si una fecha no está disponible, se indica y no se crea ninguna.
+5. **Plano** (`/panel/plano`): cambia la hora para ver la ocupación y reserva desde una mesa libre.
+6. **Dashboard** (`/panel`): sus contadores coinciden con los del plano en el mismo instante.
+7. **Administración:** en Horarios, intenta cerrar un día con reservas. Se bloquea y se muestran las referencias afectadas. Requiere una cuenta creada con `--admin`.
 
 ### Pruebas
 
@@ -275,7 +286,7 @@ El proyecto tiene como objetivo aplicar conocimientos de desarrollo frontend y b
 
 ## Estado del proyecto
 
-En desarrollo.
+Funcionalidad completa y validada en local. El despliegue de la demo está pendiente; los pasos están en [docs/deployment.md](docs/deployment.md), apartado 6.
 
 ## Autor
 

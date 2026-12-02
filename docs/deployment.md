@@ -43,3 +43,65 @@ Preparación concreta del fallback (no aplicada hasta que se necesite): A) Rende
 - Render Free: https://render.com/docs/free
 
 No fijar una configuración beta concreta hasta consultar documentación actual. El objetivo es demostrar viabilidad sin comprometer el presupuesto de clase.
+
+## 6. Publicación de la demo paso a paso
+
+Los comandos se ejecutan desde la raíz del repositorio. No pegues las URLs de Neon ni las claves en Git.
+
+**Neon**
+
+1. Crea un proyecto Neon Free nuevo, con PostgreSQL 19 y región Frankfurt (eu-central-1). No uses `mesaflow-spike`.
+2. En "Connect", copia la URL con "Connection pooling" activado (pooled) y la URL con esa opción desactivada (direct).
+3. Guarda la URL directa en la terminal (no se muestra ni queda en el historial), migra, crea tu cuenta y carga la demo:
+
+```bash
+cd backend
+read -rs DATABASE_URL && export DATABASE_URL
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py create_staff TU_USUARIO --email TU_EMAIL --first-name NOMBRE --last-name APELLIDOS --admin
+.venv/bin/python manage.py seed_demo --bookings
+unset DATABASE_URL
+cd ..
+```
+
+**Vercel**
+
+4. Inicia sesión y crea el proyecto. El primer despliegue sirve para conocer el dominio; la API fallará hasta el paso 6 porque faltan las variables:
+
+```bash
+npx vercel login
+npx vercel --prod
+```
+
+5. En "Settings > Environment Variables", añade estas variables solo para "Production" (así las previews no acceden a la demo). `DOMINIO` es el dominio `*.vercel.app` asignado, sin `https://`:
+
+| Variable | Valor |
+|---|---|
+| `DJANGO_SETTINGS_MODULE` | `config.settings.prod` |
+| `SECRET_KEY` | Clave nueva: `python3 -c "import secrets; print(secrets.token_urlsafe(50))"` |
+| `DATABASE_URL` | URL pooled de Neon |
+| `ALLOWED_HOSTS` | `DOMINIO` |
+| `CSRF_TRUSTED_ORIGINS` | `https://DOMINIO` |
+| `TRUST_X_FORWARDED_PROTO` | `true` |
+| `CLIENT_IP_META_KEY` | `HTTP_X_VERCEL_FORWARDED_FOR` |
+
+6. En "Settings > Functions", elige la región Frankfurt (`fra1`), junto a la base de datos. Vuelve a desplegar con `npx vercel --prod`.
+
+**Comprobación (T22)**
+
+7. Sustituye el dominio y ejecuta:
+
+```bash
+URL=https://DOMINIO
+curl -sS -w '\n%{http_code} %{time_total}s\n' $URL/api/health/
+curl -sSI $URL/panel/reservas
+curl -sSI $URL/api/auth/csrf/ -X GET
+curl -sS -w '\n%{http_code}\n' -X POST -H 'Content-Type: application/json' -d '{}' $URL/api/auth/login/
+```
+
+Resultado esperado: 200 en `health`; 200 con HTML y `content-security-policy` en la ruta de la SPA; cookie CSRF `Secure` y `HttpOnly`; 403 en el login sin CSRF.
+
+8. En el navegador: abre `/panel/reservas` directamente, inicia sesión, crea una reserva, recarga, comprueba que sigue ahí y cierra sesión. Repite la lectura tras 10 minutos sin uso y anota la latencia del arranque en frío.
+9. Anota los resultados en `progress.md`.
+
+Verificado solo en documentación (02/12/2026): `headers` y `rewrites` se admiten dentro de cada servicio y Django recibe la ruta original completa; Vercel sobrescribe `X-Forwarded-For` y `X-Vercel-Forwarded-For` es idéntica. Sin confirmar hasta desplegar: el destino `/index.html` dentro de un servicio, el entrypoint de Django, la protección de `X-Forwarded-Proto` y la redirección a HTTPS. Si Services falla, aplicar el apartado 3.
