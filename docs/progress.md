@@ -185,7 +185,9 @@ Fecha / fase / requisitos / cambios / comandos exactos / resultados reales / inc
 | AC17 | T24 en local; T22 en la nube | **Pendiente de despliegue** |
 
 - Requisitos académicos: calendario de disponibilidad (AC02, AC08), evitar solapamientos (AC03, AC04) y reservas recurrentes (AC06, AC07), cubiertos. Extra: panel de gestión.
-- Pendiente: T22 en la nube (pasos en `deployment.md`, apartado 6). La CI no se ha ejecutado en GitHub, sin push.
+- Pendiente: T22 en la nube (pasos en `deployment.md`, apartado 6).
+- Primera ejecución de la CI en GitHub (`d6c1275`): backend y frontend superados; E2E con 2 fallos de 15. Uno era real: sin reservas, el calendario no se podía desplazar con teclado. El otro era de la prueba del plano, que escribía antes de terminar la navegación. Corregidos y reproducidos en local; `pnpm test:e2e` → 16 passed con base vacía y con la habitual. Pendiente de confirmar en GitHub.
+- El panel de reserva se cierra al pulsar fuera, con aviso si hay cambios sin guardar.
 - Decisión: D39.
 - Gate 011: **parcial**. Local superado; falta AC17.
 
