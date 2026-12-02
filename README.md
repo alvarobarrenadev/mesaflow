@@ -77,9 +77,9 @@ The user interface is in Spanish (Spain); the code and the API are in English.
 
 | Technology | Purpose |
 |---|---|
-| Vercel | Frontend hosting (planned) |
-| Render | Backend hosting with Gunicorn (planned) |
-| Neon | Cloud PostgreSQL database (planned) |
+| Vercel | Frontend hosting |
+| Render | Backend hosting with Gunicorn |
+| Neon | Cloud PostgreSQL database |
 | Git | Version control |
 | GitHub | Code repository |
 | GitHub Actions | Continuous integration |
@@ -293,7 +293,9 @@ The project applies frontend and backend development, software architecture, RES
 
 ## Project status
 
-Feature-complete and validated locally and in continuous integration. The demo deployment is pending; the steps are in [docs/deployment.md](docs/deployment.md), section 6 (in Spanish).
+Feature-complete, validated locally and in continuous integration, and published as a demo: <https://mesaflow-casaoliva.vercel.app>
+
+Use fictitious data only. The backend runs on a free plan that sleeps after 15 minutes without traffic, so the first visit can take about a minute. The deployment steps are in [docs/deployment.md](docs/deployment.md), section 6 (in Spanish).
 
 ## Author
 

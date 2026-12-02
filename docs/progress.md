@@ -191,6 +191,21 @@ Fecha / fase / requisitos / cambios / comandos exactos / resultados reales / inc
 - Decisión: D39.
 - Gate 011: **parcial**. Local superado; falta AC17.
 
+### 02/12/2026 · 011-final-validation · despliegue (T05)
+
+- Publicado: React en `https://mesaflow-casaoliva.vercel.app`, Django en `https://mesaflow-casaoliva-api.onrender.com` (Render Free, Frankfurt) y Neon `mesaflow_demo`. Coste 0 €. Estrategia D40.
+- Base de la demo: 24 migraciones, 12 mesas, 60 reservas ficticias, constraint `booking_no_overlap` presente y una cuenta de administración.
+- CI en GitHub con el código desplegado (`8378a94`): backend, frontend y E2E superados.
+- Smoke T22 con `curl`, sin escribir datos:
+  - `health` 200 con base de datos, 0,19–0,25 s a través de Vercel con el servicio activo.
+  - Ruta directa `/panel/reservas` 200 con HTML, CSP, `nosniff`, `X-Frame-Options: DENY` y HSTS; HTTP redirige a HTTPS (308).
+  - Cookie CSRF `Secure`, `HttpOnly`, `SameSite=Lax`; API con `no-store` y sin caché de Vercel (`MISS`).
+  - Login sin CSRF 403; con CSRF y origen propio llega a la validación (400 con cuerpo vacío); con origen ajeno 403.
+  - Anónimo en `me`, reservas, dashboard y configuración: 403. Disponibilidad pública 200. 404 en JSON sin trazas.
+- Comprobado a mano en la demo: inicio de sesión que se mantiene al recargar, reserva creada que sigue ahí al recargar y cierre de sesión.
+- Favicon, icono táctil e imagen para compartir publicados; CI superada con `cf23577`.
+- Pendiente: medir el arranque en frío y comprobar la persistencia después.
+
 ## Spec activa
 
 `011-final-validation` — parte local terminada; pendiente el despliegue (T05) y, con él, el cierre de T06 y del gate de 001. 002 a 010 cerradas.
