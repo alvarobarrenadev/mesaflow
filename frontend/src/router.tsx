@@ -5,6 +5,7 @@ import { PanelLayout } from './layouts/PanelLayout'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PanelHomePage } from './pages/PanelHomePage'
+import { ReservationsPage } from './pages/ReservationsPage'
 
 export const routes: RouteObject[] = [
   // The public portal (spec 007) will replace this redirect.
@@ -21,6 +22,17 @@ export const routes: RouteObject[] = [
             index: true,
             element: <PanelHomePage />,
             handle: { meta: { title: 'Dashboard', subtitle: 'Resumen operativo del día' } },
+          },
+          {
+            path: 'calendario',
+            // FullCalendar is heavy: load it only when the calendar is visited.
+            lazy: async () => ({ Component: (await import('./pages/CalendarPage')).CalendarPage }),
+            handle: { meta: { title: 'Calendario', subtitle: 'Visión temporal de las reservas' } },
+          },
+          {
+            path: 'reservas',
+            element: <ReservationsPage />,
+            handle: { meta: { title: 'Reservas', subtitle: 'Gestión completa de reservas' } },
           },
           {
             path: '*',

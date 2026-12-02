@@ -1,9 +1,11 @@
-import { Menu } from 'lucide-react'
+import { Menu, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useMatches } from 'react-router'
 
 import { useLogout } from '../auth/useLogout'
 import { useMe } from '../auth/useMe'
+import { BookingPanelProvider } from '../bookings/BookingPanel'
+import { useBookingPanel } from '../bookings/panelContext'
 import type { PageMeta } from './navigation'
 import { Sidebar } from './Sidebar'
 
@@ -16,6 +18,20 @@ function usePageMeta(): PageMeta {
     if (handle?.meta) return handle.meta
   }
   return { title: 'MesaFlow', subtitle: '' }
+}
+
+function NewBookingButton() {
+  const openPanel = useBookingPanel()
+  return (
+    <button
+      type="button"
+      className="btn btn--primary"
+      onClick={() => openPanel({ mode: 'create', prefill: {} })}
+    >
+      <Plus size={16} aria-hidden="true" />
+      Nueva reserva
+    </button>
+  )
 }
 
 /** Private shell: sidebar (off-canvas below 860 px), sticky topbar and content. */
@@ -67,6 +83,7 @@ export function PanelLayout() {
         onLogout={() => logout.mutate()}
         loggingOut={logout.isPending}
       />
+      <BookingPanelProvider>
       <div className="panel-main">
         <header className="topbar">
           <button
@@ -84,11 +101,13 @@ export function PanelLayout() {
             <h1 className="topbar__title">{meta.title}</h1>
             {meta.subtitle && <p className="topbar__subtitle">{meta.subtitle}</p>}
           </div>
+          <NewBookingButton />
         </header>
         <main className="panel-content">
           <Outlet />
         </main>
       </div>
+      </BookingPanelProvider>
     </div>
   )
 }

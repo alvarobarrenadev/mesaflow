@@ -1,0 +1,36 @@
+@use 'sass:list';
+@use 'sass:map';
+
+// Booking status colours, shared by badges and calendar events.
+$statuses: (
+  'pending': (oklch(0.94 0.05 85deg), oklch(0.42 0.1 75deg)),
+  'confirmed': (oklch(0.93 0.05 155deg), oklch(0.38 0.08 155deg)),
+  'in_progress': (oklch(0.92 0.06 230deg), oklch(0.42 0.1 230deg)),
+  'completed': (#eeebe0, #5c6760),
+  'cancelled': (oklch(0.94 0.03 25deg), oklch(0.45 0.1 25deg)),
+  'no_show': (oklch(0.94 0.02 25deg), oklch(0.45 0.03 25deg)),
+);
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.719rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+// Exposed as variables because FullCalendar receives event colours as options.
+:root {
+  @each $name, $colors in $statuses {
+    --status-#{$name}-bg: #{list.nth($colors, 1)};
+    --status-#{$name}-text: #{list.nth($colors, 2)};
+  }
+}
+
+@each $name in map.keys($statuses) {
+  .badge--#{$name} {
+    background: var(--status-#{$name}-bg);
+    color: var(--status-#{$name}-text);
+  }
+}

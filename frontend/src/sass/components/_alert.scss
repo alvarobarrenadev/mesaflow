@@ -16,4 +16,9 @@
     border: 1px solid var(--color-danger-border);
     color: var(--color-danger-text);
   }
+
+  &--success {
+    background: oklch(0.93 0.05 155deg);
+    color: oklch(0.34 0.08 155deg);
+  }
 }

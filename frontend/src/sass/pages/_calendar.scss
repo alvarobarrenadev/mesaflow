@@ -1,0 +1,35 @@
+.calendar {
+  --fc-classic-primary: var(--color-primary);
+  --fc-classic-background-event: transparent;
+  --fc-classic-border: var(--color-border);
+  --fc-classic-today: rgb(168 181 162 / 18%);
+
+  font-size: 0.781rem;
+
+  &__legend {
+    margin-top: 10px;
+    color: var(--color-text-muted);
+    font-size: 0.813rem;
+  }
+}
+
+.calendar-event {
+  border-radius: 5px;
+  border-left: 3px solid currentcolor;
+  cursor: pointer;
+
+  &__content {
+    padding: 2px 4px;
+    overflow: hidden;
+    font-size: 0.719rem;
+    line-height: 1.3;
+  }
+}
+
+.calendar-closed {
+  background: repeating-linear-gradient(
+    45deg,
+    rgb(92 103 96 / 22%) 0 6px,
+    rgb(92 103 96 / 10%) 6px 12px
+  );
+}

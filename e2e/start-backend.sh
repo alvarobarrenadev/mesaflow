@@ -28,6 +28,7 @@ case "$DATABASE_URL" in
 esac
 
 "$PYTHON" manage.py migrate --noinput
+"$PYTHON" manage.py seed_demo
 MESAFLOW_STAFF_PASSWORD="${E2E_STAFF_PASSWORD:-E2e-Panel-2026!}" \
   "$PYTHON" manage.py create_staff e2e_staff --email e2e@example.com \
   --first-name Elena --last-name Marín

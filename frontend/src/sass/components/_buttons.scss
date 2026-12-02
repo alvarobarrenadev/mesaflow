@@ -31,6 +31,17 @@
     color: var(--color-primary);
   }
 
+  &--danger {
+    background: oklch(0.45 0.13 25deg);
+    color: #fff;
+  }
+
+  &--danger-outline {
+    background: var(--color-surface);
+    border-color: var(--color-danger-border);
+    color: var(--color-danger-text);
+  }
+
   &--block {
     width: 100%;
     padding: 12px;
@@ -48,4 +59,9 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: inherit;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
 }
