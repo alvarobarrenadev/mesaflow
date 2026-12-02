@@ -1,10 +1,51 @@
 @use '@abstracts/variables' as v;
 
-html {
-    font-family: v.$primary-font;
+:root {
+  --color-primary: #234438;
+  --color-primary-hover: #1a3329;
+  --color-sage: #a8b5a2;
+  --color-bg: #f6f5f0;
+  --color-surface: #ffffff;
+  --color-text: #202923;
+  --color-text-muted: #5c6760;
+  --color-text-subtle: #8a9188;
+  --color-label: #3a443d;
+  --color-border: #e4e1d6;
+  --color-input-border: #d8d4c7;
+  --color-danger-bg: oklch(0.95 0.03 25);
+  --color-danger-border: oklch(0.75 0.09 25);
+  --color-danger-text: oklch(0.32 0.12 25);
+  --radius-sm: 7px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow-card: 0 1px 3px rgb(32 41 35 / 6%);
 }
- 
+
+html {
+  font-family: v.$primary-font;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
 body {
-    overflow-x: hidden;
-    line-height: 1.6;
+  overflow-x: hidden;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+a {
+  color: var(--color-primary);
+
+  &:hover {
+    color: var(--color-primary-hover);
+  }
+}
+
+::placeholder {
+  color: var(--color-text-subtle);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }

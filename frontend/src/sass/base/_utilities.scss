@@ -1,0 +1,5 @@
+@use '@abstracts/mixins' as m;
+
+.visually-hidden {
+  @include m.visually-hidden;
+}

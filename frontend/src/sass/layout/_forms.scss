@@ -1,0 +1,46 @@
+.field {
+  margin-bottom: 16px;
+
+  &__label {
+    display: block;
+    font-size: 0.781rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--color-label);
+  }
+
+  &__control {
+    position: relative;
+  }
+
+  &__input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--color-input-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    font-size: 0.875rem;
+
+    &--with-action {
+      padding-right: 44px;
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--color-danger-border);
+    }
+  }
+
+  &__action {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-muted);
+  }
+
+  &__error {
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: var(--color-danger-text);
+  }
+}

@@ -5,8 +5,9 @@ import { defineConfig } from 'vite'
 
 const sass = (dir: string) => fileURLToPath(new URL(`./src/sass/${dir}`, import.meta.url))
 
+// Same-origin API in dev/preview. MESAFLOW_API_URL lets E2E point to its own backend.
 const apiProxy = {
-  '/api': { target: 'http://127.0.0.1:8000', changeOrigin: false },
+  '/api': { target: process.env.MESAFLOW_API_URL ?? 'http://127.0.0.1:8000', changeOrigin: false },
 }
 
 // https://vite.dev/config/

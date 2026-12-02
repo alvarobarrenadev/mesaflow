@@ -1,0 +1,41 @@
+@use '@abstracts/mixins' as m;
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+
+  @include m.breakpoint(panel) {
+    padding: 16px 28px;
+  }
+
+  &__burger {
+    color: var(--color-primary);
+
+    @include m.breakpoint(panel) {
+      display: none;
+    }
+  }
+
+  &__titles {
+    flex: 1;
+    min-width: 160px;
+  }
+
+  &__title {
+    font-size: 1.188rem;
+    font-weight: 800;
+  }
+
+  &__subtitle {
+    font-size: 0.813rem;
+    color: var(--color-text-muted);
+  }
+}

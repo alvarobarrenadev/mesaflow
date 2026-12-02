@@ -1,0 +1,45 @@
+.login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+
+  &__wrapper {
+    width: 100%;
+    max-width: 380px;
+  }
+
+  &__logo {
+    justify-content: center;
+    margin-bottom: 36px;
+  }
+
+  &__card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 32px 28px;
+    box-shadow: var(--shadow-card);
+  }
+
+  &__title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  &__subtitle {
+    font-size: 0.844rem;
+    color: var(--color-text-muted);
+    margin-bottom: 24px;
+  }
+
+  &__alert {
+    margin-bottom: 18px;
+  }
+
+  &__submit {
+    margin-top: 8px;
+  }
+}

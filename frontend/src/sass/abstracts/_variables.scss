@@ -1,9 +1,14 @@
-// Variables for the project
-$bp-tablet: 48rem; // 768px ÷ 16 = 48rem
-$bp-tablet-horizontal: 64rem; // 1024px ÷ 16 = 64rem
-$bp-desktop: 75rem; // 1200px ÷ 16 = 75rem
-$bp-desktop-xl: 90rem; // 1440px ÷ 16 = 90rem
+// Breakpoints (mobile-first, min-width)
+$bp-tablet: 48rem; // 768px
+$bp-panel: 53.75rem; // 860px: fixed sidebar from here, off-canvas below
+$bp-tablet-horizontal: 64rem; // 1024px
+$bp-desktop: 75rem; // 1200px
+$bp-desktop-xl: 90rem; // 1440px
 
-// Variables for fonts
-$primary-font: "", sans-serif;
-$secondary-font: "", sans-serif;
+// Fonts (self-hosted in public/fonts, see base/_typography.scss)
+$primary-font: 'Manrope', system-ui, sans-serif;
+$secondary-font: 'Cormorant Garamond', Georgia, serif;
+
+// Layout
+$sidebar-width: 260px;
+$content-max-width: 1280px;

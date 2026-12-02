@@ -1,0 +1,189 @@
+@use '@abstracts/variables' as v;
+@use '@abstracts/mixins' as m;
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 50;
+  width: v.$sidebar-width;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px;
+  background: var(--color-primary);
+  color: var(--color-bg);
+  overflow-y: auto;
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition:
+    transform 0.2s ease,
+    visibility 0.2s;
+
+  &--open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  @include m.breakpoint(panel) {
+    transform: none;
+    visibility: visible;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px 20px;
+  }
+
+  &__close {
+    @include m.breakpoint(panel) {
+      display: none;
+    }
+  }
+
+  &__restaurant {
+    background: rgb(246 245 240 / 8%);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin-bottom: 20px;
+  }
+
+  &__eyebrow {
+    font-size: 0.656rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-sage);
+    margin-bottom: 2px;
+  }
+
+  &__restaurant-name {
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  &__menu {
+    flex: 1;
+  }
+
+  &__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    list-style: none;
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: var(--radius);
+    color: var(--color-bg);
+    font-size: 0.844rem;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--color-bg);
+      background: rgb(246 245 240 / 8%);
+    }
+
+    &.active {
+      background: rgb(246 245 240 / 14%);
+    }
+
+    &--soon {
+      color: rgb(246 245 240 / 45%);
+      cursor: default;
+
+      &:hover {
+        color: rgb(246 245 240 / 45%);
+        background: transparent;
+      }
+    }
+
+    span:first-of-type {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  &__badge {
+    font-size: 0.594rem;
+    font-weight: 700;
+    background: rgb(246 245 240 / 12%);
+    padding: 2px 6px;
+    border-radius: 5px;
+    letter-spacing: 0.02em;
+  }
+
+  &__footer {
+    border-top: 1px solid rgb(246 245 240 / 14%);
+    padding-top: 14px;
+    margin-top: 10px;
+  }
+
+  &__user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+  }
+
+  &__avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-sage);
+    color: var(--color-primary);
+    font-size: 0.813rem;
+    font-weight: 700;
+  }
+
+  &__user-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  &__user-name {
+    font-size: 0.813rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__user-role {
+    font-size: 0.719rem;
+    color: var(--color-sage);
+  }
+
+  &__logout {
+    color: #e7dedc;
+
+    &:hover {
+      background: rgb(246 245 240 / 10%);
+    }
+  }
+}
+
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgb(20 28 23 / 40%);
+  border: none;
+  animation: fade-in 0.15s ease;
+
+  @include m.breakpoint(panel) {
+    display: none;
+  }
+}
