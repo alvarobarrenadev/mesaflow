@@ -151,6 +151,102 @@ La arquitectura de MesaFlow contempla:
 - Gestión segura de credenciales mediante variables de entorno.
 - Separación entre los entornos de desarrollo, pruebas y producción.
 
+## Puesta en marcha en local
+
+### Requisitos
+
+- Python 3.13
+- PostgreSQL 15 o superior; el proyecto se desarrolla con PostgreSQL 19
+- Node.js 26 y pnpm
+
+### 1. Base de datos
+
+Crea la base de datos local. Con un rol de PostgreSQL que coincide con tu usuario del sistema se conecta por socket y no necesita contraseña:
+
+```bash
+createdb mesaflow
+```
+
+### 2. Backend
+
+```bash
+cd backend
+python3.13 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+cp .env.example .env
+```
+
+Edita `backend/.env` y sustituye `SECRET_KEY` por una clave propia. Puedes generarla así:
+
+```bash
+.venv/bin/python -c "import secrets; print(secrets.token_urlsafe(50))"
+```
+
+Aplica las migraciones, carga las mesas de demostración y arranca el servidor:
+
+```bash
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py seed_demo
+.venv/bin/python manage.py runserver
+```
+
+`seed_demo` se puede ejecutar varias veces: solo crea lo que falta y no modifica lo existente.
+
+### 3. Frontend
+
+En otra terminal:
+
+```bash
+cd frontend
+pnpm install
+pnpm dev
+```
+
+Vite redirige las peticiones `/api` al backend (`http://127.0.0.1:8000`), de modo que el navegador trabaja siempre con el mismo origen.
+
+### 4. Crear una cuenta para el panel
+
+No hay registro público ni contraseñas por defecto. Las cuentas se crean con el comando `create_staff`, desde la carpeta `backend`:
+
+```bash
+.venv/bin/python manage.py create_staff alvaro --email alvaro@example.com --first-name Álvaro --last-name Barrena --admin
+```
+
+1. El comando pide `Contraseña:` y después `Repite la contraseña:`. Lo que escribes no se ve en pantalla.
+2. La contraseña debe superar los validadores de Django:
+   - tener al menos 8 caracteres;
+   - no ser una contraseña común;
+   - no estar formada solo por números;
+   - no parecerse al usuario ni al email.
+3. Si todo va bien, aparece `Cuenta creada: alvaro (restaurant_admin)`.
+
+Opciones:
+
+- `--admin` asigna el rol de administración (`restaurant_admin`). Sin esta opción, la cuenta tiene el rol de personal de sala (`staff_restaurant`).
+- Si repites el comando con un usuario existente, se actualizan sus datos, su rol y su contraseña.
+- Sin terminal interactiva, la contraseña se lee de la variable de entorno `MESAFLOW_STAFF_PASSWORD`.
+
+Una cuenta sin ninguno de los dos roles no puede entrar al panel. El admin de Django (`/admin/`) queda reservado a superusuarios.
+
+### 5. Acceder
+
+Abre <http://localhost:5173/login> e inicia sesión con el usuario y la contraseña que creaste. La ruta `/` redirige al login hasta que esté disponible el portal público.
+
+### Pruebas
+
+```bash
+# Backend (crea y destruye su propia base de datos de test)
+cd backend && .venv/bin/pytest
+
+# Frontend
+cd frontend && pnpm lint && pnpm test && pnpm build
+
+# E2E con Playwright (usa la base de datos local mesaflow_e2e, Django en 8010 y la app en 4174)
+cd frontend && pnpm exec playwright install chromium && pnpm test:e2e
+```
+
+Las pruebas nunca se ejecutan contra la base de datos de producción.
+
 ## Metodología de desarrollo
 
 El proyecto se desarrolla siguiendo **Spec-Driven Development (SDD)**, una metodología que sitúa las especificaciones funcionales y técnicas como fuente de verdad durante todo el ciclo de desarrollo.
