@@ -50,13 +50,19 @@ Los comandos se ejecutan desde la raíz del repositorio. No pegues las URLs de N
 
 **Neon**
 
-1. Crea un proyecto Neon Free nuevo, con PostgreSQL 19 y región Frankfurt (eu-central-1). No uses `mesaflow-spike`.
-2. En "Connect", copia la URL con "Connection pooling" activado (pooled) y la URL con esa opción desactivada (direct).
-3. Guarda la URL directa en la terminal (no se muestra ni queda en el historial), migra, crea tu cuenta y carga la demo:
+1. Se reutiliza el proyecto Neon del spike (PostgreSQL 19, eu-central-1) con una base nueva, `mesaflow_demo`. La base `mesaflow` conserva tablas e historial del spike y no se usa (D20).
+2. Crea la base y guarda sus URLs en `backend/.env.demo` (ignorado por Git), a partir de `backend/.env.spike`:
 
 ```bash
 cd backend
-read -rs DATABASE_URL && export DATABASE_URL
+(umask 077; sed 's#/mesaflow?#/mesaflow_demo?#' .env.spike > .env.demo)
+psql "$(grep '^DATABASE_DIRECT_URL=' .env.spike | cut -d= -f2-)" -c 'CREATE DATABASE mesaflow_demo'
+```
+
+3. Con la URL directa, migra, crea tu cuenta y carga la demo:
+
+```bash
+export DATABASE_URL="$(grep '^DATABASE_DIRECT_URL=' .env.demo | cut -d= -f2-)"
 .venv/bin/python manage.py migrate
 .venv/bin/python manage.py create_staff TU_USUARIO --email TU_EMAIL --first-name NOMBRE --last-name APELLIDOS --admin
 .venv/bin/python manage.py seed_demo --bookings
@@ -79,7 +85,7 @@ npx vercel --prod
 |---|---|
 | `DJANGO_SETTINGS_MODULE` | `config.settings.prod` |
 | `SECRET_KEY` | Clave nueva: `python3 -c "import secrets; print(secrets.token_urlsafe(50))"` |
-| `DATABASE_URL` | URL pooled de Neon |
+| `DATABASE_URL` | Valor de `DATABASE_URL` en `backend/.env.demo` (pooled) |
 | `ALLOWED_HOSTS` | `DOMINIO` |
 | `CSRF_TRUSTED_ORIGINS` | `https://DOMINIO` |
 | `TRUST_X_FORWARDED_PROTO` | `true` |
