@@ -2,6 +2,8 @@
 
 Objetivo 0 €/mes para proyecto personal no comercial. Vercel Hobby + Neon Free como primera opción. No comprar dominio, ni activar planes de pago, ni añadir tarjeta/upgrade automáticamente. Cuotas y elegibilidad cambian; verificar en cuentas reales. No se ha realizado despliegue desde esta especificación.
 
+> Estrategia vigente desde el 02/12/2026 (D40): React en Vercel y Django en Render, con Neon. Los pasos están en el apartado 6. Los apartados 1 y 2 describen la opción inicial con Vercel Services, descartada.
+
 ## 1. Estrategia principal
 
 Verificar en el spike que el runtime admite la versión de Python elegida y la última versión estable de Django fijada (6.1.3 a 26/11/2026). Si falla Vercel, probar fallback gratuito sin degradar Django.
@@ -70,32 +72,27 @@ unset DATABASE_URL
 cd ..
 ```
 
-**Vercel**
+**Render (Django)**
 
-4. Inicia sesión y crea el proyecto. El primer despliegue sirve para conocer el dominio; la API fallará hasta el paso 6 porque faltan las variables:
+Configuración en `render.yaml`: plan gratuito, Frankfurt, Gunicorn. Render genera `SECRET_KEY` y solo pide `DATABASE_URL`.
+
+4. Entra en https://dashboard.render.com con GitHub, pulsa "New > Blueprint" y elige el repositorio `mesaflow`.
+5. Copia la URL pooled al portapapeles y pégala como `DATABASE_URL`. Comprueba que el plan es "Free" y aplica. Si pide una tarjeta, detente:
 
 ```bash
-npx vercel login
-npx vercel --prod
+grep '^DATABASE_URL=' backend/.env.demo | cut -d= -f2- | tr -d '\n' | clip.exe
 ```
 
-5. En "Settings > Environment Variables", añade estas variables solo para "Production" (así las previews no acceden a la demo). `DOMINIO` es el dominio `*.vercel.app` asignado, sin `https://`:
+6. Cuando esté "Live", anota la URL `https://….onrender.com`. Si no es `mesaflow-casaoliva-api.onrender.com`, corrige el destino en `frontend/vercel.json`.
 
-| Variable | Valor |
-|---|---|
-| `DJANGO_SETTINGS_MODULE` | `config.settings.prod` |
-| `SECRET_KEY` | Clave nueva: `python3 -c "import secrets; print(secrets.token_urlsafe(50))"` |
-| `DATABASE_URL` | Valor de `DATABASE_URL` en `backend/.env.demo` (pooled) |
-| `ALLOWED_HOSTS` | `DOMINIO` |
-| `CSRF_TRUSTED_ORIGINS` | `https://DOMINIO` |
-| `TRUST_X_FORWARDED_PROTO` | `true` |
-| `CLIENT_IP_META_KEY` | `HTTP_X_VERCEL_FORWARDED_FOR` |
+**Vercel (React)**
 
-6. En "Settings > Functions", elige la región Frankfurt (`fra1`), junto a la base de datos. Vuelve a desplegar con `npx vercel --prod`.
+7. En https://vercel.com/new importa `mesaflow` con: Project Name `mesaflow-casaoliva`, Root Directory `frontend`, Framework Preset "Vite", sin variables de entorno.
+8. Si el dominio no es `mesaflow-casaoliva.vercel.app`, corrige `CSRF_TRUSTED_ORIGINS` en `render.yaml`.
 
 **Comprobación (T22)**
 
-7. Sustituye el dominio y ejecuta:
+9. Sustituye el dominio de Vercel y ejecuta:
 
 ```bash
 URL=https://DOMINIO
@@ -107,7 +104,12 @@ curl -sS -w '\n%{http_code}\n' -X POST -H 'Content-Type: application/json' -d '{
 
 Resultado esperado: 200 en `health`; 200 con HTML y `content-security-policy` en la ruta de la SPA; cookie CSRF `Secure` y `HttpOnly`; 403 en el login sin CSRF.
 
-8. En el navegador: abre `/panel/reservas` directamente, inicia sesión, crea una reserva, recarga, comprueba que sigue ahí y cierra sesión. Repite la lectura tras 10 minutos sin uso y anota la latencia del arranque en frío.
-9. Anota los resultados en `progress.md`.
+10. En el navegador: abre `/panel/reservas` directamente, inicia sesión, crea una reserva, recarga, comprueba que sigue ahí y cierra sesión. Repite la lectura tras 20 minutos sin uso y anota el arranque en frío.
+11. Anota los resultados en `progress.md`.
 
-Verificado solo en documentación (02/12/2026): `headers` y `rewrites` se admiten dentro de cada servicio y Django recibe la ruta original completa; Vercel sobrescribe `X-Forwarded-For` y `X-Vercel-Forwarded-For` es idéntica. Sin confirmar hasta desplegar: el destino `/index.html` dentro de un servicio, el entrypoint de Django, la protección de `X-Forwarded-Proto` y la redirección a HTTPS. Si Services falla, aplicar el apartado 3.
+**Límites conocidos**
+
+- Render Free se suspende tras 15 minutos sin tráfico y tarda cerca de un minuto en volver. La primera visita puede fallar si el proxy agota su espera; basta con recargar.
+- Las migraciones no son automáticas: se ejecutan como en el paso 3 antes de subir cambios de modelos.
+- `TRUST_X_FORWARDED_PROTO` y `CLIENT_IP_META_KEY` quedan sin definir: detrás de dos proxies la IP no es fiable. El límite de intentos funciona por usuario en el login y global en las reservas públicas.
+- Sin `healthCheckPath`: `/api/health/` consulta la base y mantendría activo Neon.

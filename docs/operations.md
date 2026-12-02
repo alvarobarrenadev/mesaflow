@@ -29,11 +29,11 @@ Están en `backend/`. Contienen claves o contraseñas, por eso Git los ignora, s
 | `.env.spike` | URLs de Neon de la prueba inicial | Nadie automáticamente; sirvió para crear `.env.demo` |
 | `.env.demo` | URLs de Neon de `mesaflow_demo` | Nadie automáticamente; se lee a mano con los comandos de abajo |
 
-Vercel no lee ninguno: sus variables se configuran en su panel (`deployment.md`, apartado 6).
+Render no lee ninguno: sus variables están en `render.yaml` y, las secretas, en su panel (`deployment.md`, apartado 6). Vercel no necesita variables.
 
 `.env.spike` y `.env.demo` guardan dos URLs de la misma base:
 
-- `DATABASE_URL` (pooled, el host incluye `-pooler`): reparte conexiones; es la que usa la app en Vercel.
+- `DATABASE_URL` (pooled, el host incluye `-pooler`): reparte conexiones; es la que usa la app en Render.
 - `DATABASE_DIRECT_URL` (directa): para migraciones y comandos desde tu equipo.
 
 Si falta `.env.demo`, se crea a partir de `.env.spike`:

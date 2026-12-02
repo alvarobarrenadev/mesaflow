@@ -77,7 +77,8 @@ The user interface is in Spanish (Spain); the code and the API are in English.
 
 | Technology | Purpose |
 |---|---|
-| Vercel | Hosting and deployment (planned) |
+| Vercel | Frontend hosting (planned) |
+| Render | Backend hosting with Gunicorn (planned) |
 | Neon | Cloud PostgreSQL database (planned) |
 | Git | Version control |
 | GitHub | Code repository |
