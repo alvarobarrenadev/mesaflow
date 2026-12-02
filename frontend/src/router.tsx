@@ -6,7 +6,6 @@ import { FloorPlanPage } from './pages/FloorPlanPage'
 import { HoursPage } from './pages/HoursPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { PanelHomePage } from './pages/PanelHomePage'
 import { PortalPage } from './pages/PortalPage'
 import { ReservationsPage } from './pages/ReservationsPage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -25,7 +24,8 @@ export const routes: RouteObject[] = [
         children: [
           {
             index: true,
-            element: <PanelHomePage />,
+            // Chart.js only loads with the dashboard.
+            lazy: async () => ({ Component: (await import('./pages/DashboardPage')).DashboardPage }),
             handle: { meta: { title: 'Dashboard', subtitle: 'Resumen operativo del día' } },
           },
           {

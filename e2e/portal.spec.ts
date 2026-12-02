@@ -41,7 +41,7 @@ test('public booking without account appears in the panel', async ({ page }) => 
 
   await page.setViewportSize({ width: 1280, height: 800 })
   await login(page)
-  await page.getByRole('link', { name: 'Reservas' }).click()
+  await page.getByRole('link', { name: 'Reservas', exact: true }).click()
   await page.getByLabel('Buscar reservas').fill(customer)
   await expect(page.getByRole('row')).toHaveCount(2)
   const row = page.getByRole('row', { name: new RegExp(reference) })

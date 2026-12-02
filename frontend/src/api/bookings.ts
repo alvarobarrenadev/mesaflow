@@ -163,6 +163,25 @@ export interface FloorPlan {
 export const getFloorPlan = (params: Params, signal?: AbortSignal) =>
   apiFetch<FloorPlan>('GET', withParams('/api/tables/status/', params), { signal })
 
+export interface Dashboard {
+  date: string
+  time: string
+  closed: boolean
+  reservations_count: number
+  guests_count: number
+  active_tables: number
+  available_tables: number
+  reserved_tables: number
+  occupied_tables: number
+  occupancy_percent: number | null
+  hourly: { time: string; count: number }[]
+  services: { service: Service | null; count: number; guests: number }[]
+  upcoming: BookingEvent[]
+}
+
+export const getDashboard = (params: Params, signal?: AbortSignal) =>
+  apiFetch<Dashboard>('GET', withParams('/api/dashboard/', params), { signal })
+
 export const getAvailability = (params: Params, signal?: AbortSignal) =>
   apiFetch<Availability>('GET', withParams('/api/availability/', params), { signal })
 

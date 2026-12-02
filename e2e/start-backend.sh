@@ -16,7 +16,8 @@ export SECRET_KEY="${SECRET_KEY:-e2e-only-not-a-secret}"
 case "$DATABASE_URL" in
   postgres:///*)
     db_name="${DATABASE_URL#postgres:///}"
-    if ! psql -lqt | cut -d'|' -f1 | grep -qw "$db_name"; then
+    # No "grep -q" here: with pipefail it can kill psql early and look like a missing database.
+    if [ "$(psql -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname = '$db_name'")" != 1 ]; then
       createdb "$db_name"
     fi
     ;;

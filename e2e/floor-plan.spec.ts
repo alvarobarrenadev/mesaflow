@@ -5,7 +5,7 @@ import { login, nextWednesday } from './helpers'
 test('floor plan: book a table at a chosen hour and see it reserved', async ({ page }) => {
   const customer = `Plano E2E ${Date.now()}`
   await login(page)
-  await page.getByRole('link', { name: 'Plano de mesas' }).click()
+  await page.getByRole('link', { name: 'Plano de mesas', exact: true }).click()
   await page.getByLabel('Fecha consultada').fill(nextWednesday())
   await page.getByLabel('Hora consultada').fill('22:00')
   await page.getByRole('button', { name: 'Terraza', exact: true }).click()

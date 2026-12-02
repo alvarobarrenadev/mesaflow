@@ -7,7 +7,7 @@ test('manual booking: create, find, edit, see in calendar and cancel', async ({ 
   const date = nextWednesday()
   await login(page)
 
-  await page.getByRole('link', { name: 'Reservas' }).click()
+  await page.getByRole('link', { name: 'Reservas', exact: true }).click()
   await page.getByRole('button', { name: 'Nueva reserva' }).click()
   const panel = page.getByRole('dialog', { name: 'Nueva reserva' })
   await panel.getByLabel('Fecha').fill(date)
@@ -33,7 +33,7 @@ test('manual booking: create, find, edit, see in calendar and cancel', async ({ 
   await page.getByLabel('Estado').selectOption('Cancelada')
   await expect(page.getByText('Sin resultados')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Calendario' }).click()
+  await page.getByRole('link', { name: 'Calendario', exact: true }).click()
   const event = page.locator('.calendar-event', { hasText: customer })
   for (let week = 0; week < 3 && !(await event.isVisible()); week += 1) {
     await page.getByRole('button', { name: 'Siguiente', exact: true }).click()
@@ -57,7 +57,7 @@ test('manual booking: create, find, edit, see in calendar and cancel', async ({ 
 
 test('clicking a calendar hour opens the form with that date and time', async ({ page }) => {
   await login(page)
-  await page.getByRole('link', { name: 'Calendario' }).click()
+  await page.getByRole('link', { name: 'Calendario', exact: true }).click()
   const date = nextWednesday()
   await page.getByRole('button', { name: 'Siguiente', exact: true }).click()
   await page.getByRole('button', { name: 'Siguiente', exact: true }).click()
@@ -111,7 +111,7 @@ test('weekly series: preview, atomic creation and conflict on a repeated date', 
   await page.getByRole('button', { name: 'Descartar' }).click()
 
   // Leave the shared database free for the next run.
-  await page.getByRole('link', { name: 'Reservas' }).click()
+  await page.getByRole('link', { name: 'Reservas', exact: true }).click()
   await page.getByLabel('Buscar reservas').fill(customer)
   await expect(page.getByRole('row')).toHaveCount(4)
   await page.screenshot({ path: 'test-results/series-list.png' })
