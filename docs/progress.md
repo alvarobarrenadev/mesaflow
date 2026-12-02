@@ -115,6 +115,18 @@ Fecha / fase / requisitos / cambios / comandos exactos / resultados reales / inc
 - Decisión: D35.
 - Gate 007: **superado** en local.
 
+### 02/12/2026 · 008-floor-plan
+
+- Requisitos: R12 (G008).
+- Cambios: `GET /api/tables/status/` con estado por mesa (BR11), contadores, reserva actual, próximas y en curso vencidas. `table_states` y `count_states` quedan como función única para el dashboard. Interfaz: plano por zonas con sillas según capacidad, fecha, hora y "Ahora" (se actualiza cada minuto), filtro, leyenda con contadores, detalle de mesa y alta con mesa, fecha y hora preseleccionadas.
+- Comandos y resultados reales:
+  - `pytest` → 254 passed (19 nuevos): fin exacto semiabierto, los seis estados de reserva, desactivadas, filtro de zona, cerrado, vencidas, cero mesas, consultas acotadas y permisos.
+  - `pnpm lint` sin avisos; `pnpm test` → 23 passed; `pnpm build` → OK; `pnpm test:e2e` → 9 passed (nuevo: reservar M12 desde el plano, verla reservada y libre en el fin exacto).
+  - Capturas revisadas a 390 y 1280 px; sin desbordamiento horizontal a 390 y 768 px. Corregido: un cambio de fecha anterior a la primera carga se perdía.
+- Pendiente de integración: AC12 completo con 010.
+- Decisión: D36.
+- Gate 008: **superado** en local.
+
 ## Spec activa
 
-`008-floor-plan` — pendiente de iniciar. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002 a 007 cerradas.
+`009-restaurant-admin` — pendiente de iniciar. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002 a 008 cerradas.
