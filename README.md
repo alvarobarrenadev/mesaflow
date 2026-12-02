@@ -1,93 +1,97 @@
 # MesaFlow
 
-**Sistema full stack de gestión de reservas para restaurantes.**
+**Full-stack booking management system for restaurants.**
 
-MesaFlow es una aplicación web diseñada para digitalizar y optimizar la gestión de reservas de Casa Oliva, un restaurante ficticio especializado en cocina mediterránea contemporánea.
+MesaFlow is a web application that digitizes and streamlines booking management for Casa Oliva, a fictional restaurant specializing in contemporary Mediterranean cuisine.
 
-La aplicación centraliza las reservas, la disponibilidad de las mesas, los horarios de apertura y la ocupación del restaurante, proporcionando al personal las herramientas necesarias para gestionar su actividad diaria desde un único lugar.
+It brings together bookings, table availability, opening hours and occupancy, so the staff can run their daily work from a single place.
 
-Además, incorpora un portal público desde el que los clientes pueden consultar la disponibilidad y reservar una mesa sin necesidad de registrarse.
+It also includes a public portal where customers can check availability and book a table without signing up.
 
-## Características principales
+The user interface is in Spanish (Spain); the code and the API are in English.
 
-### Panel de gestión
+## Main features
 
-- **Dashboard:** estadísticas de reservas, comensales, ocupación y distribución de reservas por franjas horarias.
-- **Calendario interactivo:** visualización diaria, semanal y mensual de las reservas.
-- **Gestión de reservas:** creación, edición, búsqueda, filtrado y cancelación de reservas.
-- **Plano interactivo:** representación visual de las mesas del restaurante y su disponibilidad en función de la fecha y hora seleccionadas.
-- **Asignación automática de mesas:** selección de la mesa disponible que mejor se ajuste al número de comensales.
-- **Prevención de solapamientos:** control de conflictos entre reservas mediante validaciones, transacciones y restricciones de base de datos.
-- **Reservas recurrentes:** creación de series semanales con comprobación de disponibilidad en todas las fechas.
-- **Gestión de mesas:** administración de capacidades, zonas y disponibilidad.
-- **Horarios y disponibilidad:** configuración de turnos, días de apertura, duración de las reservas y cierres excepcionales.
-- **Autenticación y autorización:** acceso restringido al personal autorizado mediante el sistema de autenticación de Django.
+### Management panel
 
-### Portal público
+- **Dashboard:** statistics on bookings, guests, occupancy and bookings per time slot.
+- **Interactive calendar:** daily, weekly and monthly views of the bookings.
+- **Booking management:** create, edit, search, filter and cancel bookings.
+- **Interactive floor plan:** visual representation of the restaurant tables and their availability at the selected date and time.
+- **Automatic table assignment:** picks the available table that best fits the number of guests.
+- **Overlap prevention:** conflicts between bookings are controlled with validations, transactions and database constraints.
+- **Recurring bookings:** weekly series with an availability check on every date.
+- **Table management:** capacities, zones and availability.
+- **Opening hours and availability:** services, opening days, booking duration and exceptional closures.
+- **Authentication and authorization:** access restricted to authorized staff through Django's authentication system.
 
-- Consulta de disponibilidad de mesas.
-- Selección de fecha, hora y número de comensales.
-- Reserva online sin necesidad de crear una cuenta.
-- Confirmación automática de reservas.
-- Generación de referencias de reserva.
-- Diseño responsive adaptado a dispositivos móviles.
+### Public portal
 
-## Stack tecnológico
+- Table availability lookup.
+- Selection of date, time and number of guests.
+- Online booking without an account.
+- Automatic booking confirmation.
+- Booking reference generation.
+- Responsive design adapted to mobile devices.
+
+## Tech stack
 
 ### Frontend
 
-| Tecnología | Propósito |
+| Technology | Purpose |
 |---|---|
-| React | Desarrollo de interfaces de usuario |
-| TypeScript | Tipado estático |
-| Vite | Entorno de desarrollo y compilación |
-| SASS/SCSS | Estilos y sistema de diseño |
-| React Router | Navegación entre páginas |
-| TanStack Query | Gestión del estado del servidor y peticiones HTTP |
-| FullCalendar | Calendario interactivo de reservas |
-| Chart.js | Visualización de estadísticas |
-| Lucide React | Iconografía |
-| pnpm | Gestión de dependencias |
+| React | User interface development |
+| TypeScript | Static typing |
+| Vite | Development environment and build |
+| SASS/SCSS | Styles and design system |
+| React Router | Page navigation |
+| TanStack Query | Server state management and HTTP requests |
+| FullCalendar | Interactive booking calendar |
+| Chart.js | Statistics visualization |
+| Lucide React | Icons |
+| pnpm | Dependency management |
 
 ### Backend
 
-| Tecnología | Propósito |
+| Technology | Purpose |
 |---|---|
-| Python | Lenguaje de programación |
-| Django (última versión estable) | Framework backend |
-| Django REST Framework | Desarrollo de la API REST |
-| Django ORM | Acceso y gestión de datos |
-| Django Auth | Autenticación y autorización |
-| PostgreSQL | Base de datos relacional |
-| Psycopg | Conexión con PostgreSQL |
+| Python | Programming language |
+| Django (latest stable version) | Backend framework |
+| Django REST Framework | REST API development |
+| Django ORM | Data access and management |
+| Django Auth | Authentication and authorization |
+| PostgreSQL | Relational database |
+| Psycopg | PostgreSQL connection |
 
 ### Testing
 
-| Tecnología | Propósito |
+| Technology | Purpose |
 |---|---|
-| Pytest | Pruebas unitarias y de integración |
-| pytest-django | Pruebas específicas de Django |
-| Vitest | Pruebas del frontend |
-| Playwright | Pruebas end-to-end |
+| Pytest | Unit and integration tests |
+| pytest-django | Django-specific tests |
+| Vitest | Frontend tests |
+| Playwright | End-to-end tests |
+| axe-core | Automated accessibility checks |
 
-### Infraestructura prevista
+### Infrastructure
 
-| Tecnología | Propósito |
+| Technology | Purpose |
 |---|---|
-| Vercel | Alojamiento y despliegue |
-| Neon | Base de datos PostgreSQL en la nube |
-| Git | Control de versiones |
-| GitHub | Repositorio de código |
+| Vercel | Hosting and deployment (planned) |
+| Neon | Cloud PostgreSQL database (planned) |
+| Git | Version control |
+| GitHub | Code repository |
+| GitHub Actions | Continuous integration |
 
-## Arquitectura
+## Architecture
 
-MesaFlow sigue una arquitectura cliente-servidor con separación entre frontend y backend, organizados dentro de un único repositorio.
+MesaFlow follows a client-server architecture, with the frontend and the backend separated within a single repository.
 
-El frontend está desarrollado con React y TypeScript y se comunica con el backend mediante una API REST construida con Django REST Framework.
+The frontend is built with React and TypeScript and communicates with the backend through a REST API built with Django REST Framework.
 
-El backend sigue una arquitectura de monolito modular, separando las diferentes responsabilidades del sistema en aplicaciones Django independientes dentro del mismo proyecto.
+The backend is a modular monolith: each responsibility of the system lives in its own Django app within the same project.
 
-La lógica de negocio, la validación de datos, la gestión de disponibilidad y las operaciones sobre la base de datos se centralizan en el backend, garantizando la consistencia de la información independientemente del origen de las peticiones.
+Business logic, data validation, availability management and database operations are centralized in the backend, which keeps the information consistent regardless of where the requests come from.
 
 ```text
 React + TypeScript
@@ -97,7 +101,7 @@ React + TypeScript
 Django REST Framework
         │
         ▼
-Django · Lógica de negocio
+Django · Business logic
         │
         ▼
 Django ORM
@@ -106,63 +110,63 @@ Django ORM
 PostgreSQL
 ```
 
-## Estructura del proyecto
+## Project structure
 
 ```text
 mesaflow/
-├── backend/       # Backend y API REST
-│   ├── config/    # Configuración de Django
-│   ├── apps/      # Módulos de negocio
-│   └── tests/     # Pruebas automatizadas
-├── frontend/      # Aplicación React
-├── e2e/           # Pruebas end-to-end con Playwright
-├── design/        # Referencia visual del producto
-├── docs/          # Documentación técnica y funcional
-├── specs/         # Especificaciones de desarrollo
+├── backend/       # Backend and REST API
+│   ├── config/    # Django configuration
+│   ├── apps/      # Business modules
+│   └── tests/     # Automated tests
+├── frontend/      # React application
+├── e2e/           # End-to-end tests with Playwright
+├── design/        # Visual reference of the product
+├── docs/          # Technical and functional documentation (in Spanish)
+├── specs/         # Development specifications (in Spanish)
 ├── AGENTS.md
 ├── CLAUDE.md
 └── README.md
 ```
 
-## Modelo de datos
+## Data model
 
-El sistema se organiza alrededor de las siguientes entidades:
+The system is organized around the following entities:
 
-- **User:** usuarios del panel de gestión.
-- **Table:** mesas del restaurante, capacidad y zona.
-- **Booking:** reservas y datos de los clientes.
-- **Availability:** horarios de apertura y turnos.
-- **Closure:** cierres excepcionales del restaurante.
-- **RecurringBooking:** series de reservas recurrentes.
-- **RestaurantSettings:** configuración operativa del restaurante.
+- **User:** management panel users.
+- **Table:** restaurant tables, with their capacity and zone.
+- **Booking:** bookings and customer details.
+- **Availability:** opening hours and services.
+- **Closure:** exceptional closures of the restaurant.
+- **RecurringBooking:** recurring booking series.
+- **RestaurantSettings:** operational settings of the restaurant.
 
-## Seguridad e integridad de datos
+## Security and data integrity
 
-La arquitectura de MesaFlow contempla:
+MesaFlow includes:
 
-- Autenticación mediante sesiones de Django.
-- Protección CSRF.
-- Control de acceso basado en permisos.
-- Validación de datos en el servidor.
-- Protección de los endpoints privados.
-- Prevención de reservas duplicadas.
-- Control de concurrencia.
-- Transacciones atómicas para reservas recurrentes.
-- Restricciones de integridad en PostgreSQL.
-- Gestión segura de credenciales mediante variables de entorno.
-- Separación entre los entornos de desarrollo, pruebas y producción.
+- Authentication with Django sessions.
+- CSRF protection.
+- Permission-based access control.
+- Server-side data validation.
+- Protected private endpoints.
+- Duplicate booking prevention.
+- Concurrency control.
+- Atomic transactions for recurring bookings.
+- Integrity constraints in PostgreSQL.
+- Credentials managed through environment variables.
+- Separate development, testing and production environments.
 
-## Puesta en marcha en local
+## Local setup
 
-### Requisitos
+### Requirements
 
 - Python 3.13
-- PostgreSQL 15 o superior; el proyecto se desarrolla con PostgreSQL 19
-- Node.js 26 y pnpm
+- PostgreSQL 15 or later; the project is developed with PostgreSQL 19
+- Node.js 26 and pnpm
 
-### 1. Base de datos
+### 1. Database
 
-Crea la base de datos local. Con un rol de PostgreSQL que coincide con tu usuario del sistema se conecta por socket y no necesita contraseña:
+Create the local database. With a PostgreSQL role that matches your system user, the connection goes through the socket and needs no password:
 
 ```bash
 createdb mesaflow
@@ -177,13 +181,13 @@ python3.13 -m venv .venv
 cp .env.example .env
 ```
 
-Edita `backend/.env` y sustituye `SECRET_KEY` por una clave propia. Puedes generarla así:
+Edit `backend/.env` and replace `SECRET_KEY` with your own key. You can generate one like this:
 
 ```bash
 .venv/bin/python -c "import secrets; print(secrets.token_urlsafe(50))"
 ```
 
-Aplica las migraciones, carga los datos de demostración y arranca el servidor:
+Apply the migrations, load the demo data and start the server:
 
 ```bash
 .venv/bin/python manage.py migrate
@@ -191,11 +195,11 @@ Aplica las migraciones, carga los datos de demostración y arranca el servidor:
 .venv/bin/python manage.py runserver
 ```
 
-`seed_demo` crea las 12 mesas. Con `--bookings` añade reservas ficticias para los próximos 14 días. Se puede ejecutar varias veces: solo crea lo que falta y no modifica lo existente.
+`seed_demo` creates the 12 tables. With `--bookings` it also adds fictitious bookings for the next 14 days. It can be run several times: it only creates what is missing and does not modify existing data.
 
 ### 3. Frontend
 
-En otra terminal:
+In another terminal:
 
 ```bash
 cd frontend
@@ -203,92 +207,92 @@ pnpm install
 pnpm dev
 ```
 
-Vite redirige las peticiones `/api` al backend (`http://127.0.0.1:8000`), de modo que el navegador trabaja siempre con el mismo origen.
+Vite forwards `/api` requests to the backend (`http://127.0.0.1:8000`), so the browser always works with a single origin.
 
-### 4. Crear una cuenta para el panel
+### 4. Create a panel account
 
-No hay registro público ni contraseñas por defecto. Las cuentas se crean con el comando `create_staff`, desde la carpeta `backend`:
+There is no public sign-up and there are no default passwords. Accounts are created with the `create_staff` command, from the `backend` folder:
 
 ```bash
 .venv/bin/python manage.py create_staff alvaro --email alvaro@example.com --first-name Álvaro --last-name Barrena --admin
 ```
 
-1. El comando pide `Contraseña:` y después `Repite la contraseña:`. Lo que escribes no se ve en pantalla.
-2. La contraseña debe superar los validadores de Django:
-   - tener al menos 8 caracteres;
-   - no ser una contraseña común;
-   - no estar formada solo por números;
-   - no parecerse al usuario ni al email.
-3. Si todo va bien, aparece `Cuenta creada: alvaro (restaurant_admin)`.
+1. The command asks for `Contraseña:` (password) and then `Repite la contraseña:` (repeat the password). What you type is not shown on screen.
+2. The password must pass Django's validators:
+   - at least 8 characters;
+   - not a common password;
+   - not entirely numeric;
+   - not similar to the username or the email.
+3. If everything goes well, you will see `Cuenta creada: alvaro (restaurant_admin)` (account created).
 
-Opciones:
+Options:
 
-- `--admin` asigna el rol de administración (`restaurant_admin`). Sin esta opción, la cuenta tiene el rol de personal de sala (`staff_restaurant`).
-- Si repites el comando con un usuario existente, se actualizan sus datos, su rol y su contraseña.
-- Sin terminal interactiva, la contraseña se lee de la variable de entorno `MESAFLOW_STAFF_PASSWORD`.
+- `--admin` assigns the administration role (`restaurant_admin`). Without it, the account gets the floor staff role (`staff_restaurant`).
+- If you repeat the command with an existing user, their details, role and password are updated.
+- Without an interactive terminal, the password is read from the `MESAFLOW_STAFF_PASSWORD` environment variable.
 
-Una cuenta sin ninguno de los dos roles no puede entrar al panel. El admin de Django (`/admin/`) queda reservado a superusuarios.
+An account without either role cannot access the panel. The Django admin (`/admin/`) is reserved for superusers.
 
-### 5. Acceder
+### 5. Access
 
-Abre <http://localhost:5173/login> e inicia sesión con el usuario y la contraseña que creaste. El portal público de reservas está en <http://localhost:5173/> y no necesita cuenta.
+Open <http://localhost:5173/login> and log in with the username and password you created. The public booking portal is at <http://localhost:5173/> and needs no account.
 
-### Guía de demostración
+### Demo guide
 
-1. **Portal público** (`/`): elige fecha, hora y comensales, completa los datos (ficticios) y anota la referencia.
-2. **Reservas** (`/panel/reservas`): busca esa referencia, abre el detalle y cambia su estado.
-3. **Calendario** (`/panel/calendario`): alterna día, semana y mes, y pulsa una hora libre para crear una reserva.
-4. **Serie semanal:** en "Nueva reserva", activa la recurrencia. Si una fecha no está disponible, se indica y no se crea ninguna.
-5. **Plano** (`/panel/plano`): cambia la hora para ver la ocupación y reserva desde una mesa libre.
-6. **Dashboard** (`/panel`): sus contadores coinciden con los del plano en el mismo instante.
-7. **Administración:** en Horarios, intenta cerrar un día con reservas. Se bloquea y se muestran las referencias afectadas. Requiere una cuenta creada con `--admin`.
+1. **Public portal** (`/`): choose the date, time and number of guests, fill in fictitious details and note the reference.
+2. **Bookings** (`/panel/reservas`): search for that reference, open the details and change its status.
+3. **Calendar** (`/panel/calendario`): switch between day, week and month, and click a free hour to create a booking.
+4. **Weekly series:** in "Nueva reserva" (new booking), enable recurrence. If any date is unavailable, it is flagged and no booking is created.
+5. **Floor plan** (`/panel/plano`): change the time to see the occupancy and book from a free table.
+6. **Dashboard** (`/panel`): its counters match those of the floor plan at the same moment.
+7. **Administration:** in "Horarios" (opening hours), try to close a day that has bookings. The change is blocked and the affected references are shown. Requires an account created with `--admin`.
 
-### Pruebas
+### Tests
 
 ```bash
-# Backend (crea y destruye su propia base de datos de test)
+# Backend (creates and destroys its own test database)
 cd backend && .venv/bin/pytest
 
 # Frontend
 cd frontend && pnpm lint && pnpm test && pnpm build
 
-# E2E con Playwright (usa la base de datos local mesaflow_e2e, Django en 8010 y la app en 4174)
+# E2E with Playwright (uses the local mesaflow_e2e database, Django on 8010 and the app on 4174)
 cd frontend && pnpm exec playwright install chromium && pnpm test:e2e
 ```
 
-Las pruebas nunca se ejecutan contra la base de datos de producción.
+Tests never run against the production database.
 
-## Metodología de desarrollo
+## Development methodology
 
-El proyecto se desarrolla siguiendo **Spec-Driven Development (SDD)**, una metodología que sitúa las especificaciones funcionales y técnicas como fuente de verdad durante todo el ciclo de desarrollo.
+The project follows **Spec-Driven Development (SDD)**, a methodology in which the functional and technical specifications are the source of truth throughout the development cycle.
 
-Cada funcionalidad dispone de tres documentos:
+Each feature has three documents:
 
-- `spec.md`: requisitos funcionales y criterios de aceptación.
-- `plan.md`: diseño técnico y estrategia de implementación.
-- `tasks.md`: tareas de desarrollo y validación.
+- `spec.md`: functional requirements and acceptance criteria.
+- `plan.md`: technical design and implementation strategy.
+- `tasks.md`: development and validation tasks.
 
-Este enfoque facilita la trazabilidad de los requisitos, la consistencia arquitectónica, el mantenimiento del código y la verificación del comportamiento esperado mediante pruebas automatizadas.
+This approach supports requirement traceability, architectural consistency, code maintenance and the verification of the expected behavior through automated tests.
 
-## Diseño y experiencia de usuario
+## Design and user experience
 
-MesaFlow cuenta con una identidad visual inspirada en el sector gastronómico, combinando una estética cálida y minimalista con una interfaz de gestión profesional.
+MesaFlow has a visual identity inspired by the restaurant industry, combining a warm, minimalist look with a professional management interface.
 
-El panel privado prioriza la eficiencia operativa, mientras que el portal público ofrece una experiencia de reserva sencilla, elegante y accesible.
+The private panel prioritizes operational efficiency, while the public portal offers a simple, elegant and accessible booking experience.
 
-La aplicación utiliza un sistema de diseño consistente, componentes reutilizables y una interfaz adaptable a ordenadores, tablets y dispositivos móviles.
+The application uses a consistent design system, reusable components and an interface that adapts to desktops, tablets and mobile devices.
 
-## Contexto académico
+## Academic context
 
-MesaFlow forma parte de los proyectos prácticos del módulo de Django del Máster en Desarrollo Full Stack de Conquer Blocks.
+MesaFlow is one of the practical projects of the Django module in the Conquer Blocks Full Stack Development Master's program.
 
-El proyecto tiene como objetivo aplicar conocimientos de desarrollo frontend y backend, arquitectura de software, APIs REST, bases de datos relacionales, autenticación, seguridad, lógica de negocio y pruebas automatizadas en un escenario que simula las necesidades reales de un restaurante.
+The project applies frontend and backend development, software architecture, REST APIs, relational databases, authentication, security, business logic and automated testing in a scenario that simulates the real needs of a restaurant.
 
-## Estado del proyecto
+## Project status
 
-Funcionalidad completa y validada en local. El despliegue de la demo está pendiente; los pasos están en [docs/deployment.md](docs/deployment.md), apartado 6.
+Feature-complete and validated locally and in continuous integration. The demo deployment is pending; the steps are in [docs/deployment.md](docs/deployment.md), section 6 (in Spanish).
 
-## Autor
+## Author
 
 **Álvaro Barrena Revilla**
 
