@@ -10,6 +10,8 @@ from rest_framework.views import APIView
 from apps.core.exceptions import ApiError
 from apps.core.permissions import CsrfProtectedAllowAny
 
+from .permissions import IsRestaurantStaff, request_role
+from .roles import user_role
 from .serializers import LoginSerializer, user_payload
 
 
@@ -34,14 +36,17 @@ class LoginView(APIView):
             username=serializer.validated_data["username"],
             password=serializer.validated_data["password"],
         )
-        if user is None:
+        # Users without a restaurant group cannot use the panel: same generic error,
+        # so the response does not reveal whether the account exists.
+        role = user_role(user) if user is not None else None
+        if role is None:
             raise ApiError(
                 "not_authenticated",
                 "Usuario o contraseña incorrectos.",
                 status_code=401,
             )
         login(request, user)  # Rotates session key and CSRF token.
-        return Response({"user": user_payload(user), "csrf_token": get_token(request)})
+        return Response({"user": user_payload(user, role), "csrf_token": get_token(request)})
 
 
 @method_decorator(never_cache, name="dispatch")
@@ -55,7 +60,7 @@ class LogoutView(APIView):
 
 @method_decorator(never_cache, name="dispatch")
 class MeView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsRestaurantStaff]
 
     def get(self, request):
-        return Response(user_payload(request.user))
+        return Response(user_payload(request.user, request_role(request)))
