@@ -233,6 +233,8 @@ Options:
 
 An account without either role cannot access the panel. The Django admin (`/admin/`) is reserved for superusers.
 
+To switch between the local and Neon databases, manage accounts or understand each `.env` file, see [docs/operations.md](docs/operations.md) (in Spanish).
+
 ### 5. Access
 
 Open <http://localhost:5173/login> and log in with the username and password you created. The public booking portal is at <http://localhost:5173/> and needs no account.
