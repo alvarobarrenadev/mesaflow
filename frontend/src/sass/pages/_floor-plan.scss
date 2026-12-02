@@ -1,0 +1,228 @@
+@use '@abstracts/mixins' as m;
+
+.floor-state {
+  &--available {
+    --state-bg: #fff;
+    --state-border: #2f6b4f;
+    --state-text: #1f4a35;
+  }
+
+  &--reserved {
+    --state-bg: oklch(0.96 0.04 75deg);
+    --state-border: oklch(0.62 0.13 75deg);
+    --state-text: oklch(0.4 0.1 75deg);
+  }
+
+  &--occupied {
+    --state-bg: oklch(0.93 0.05 230deg);
+    --state-border: oklch(0.5 0.12 230deg);
+    --state-text: oklch(0.36 0.1 230deg);
+  }
+
+  &--disabled {
+    --state-bg: #eeebe0;
+    --state-border: #c9c4b4;
+    --state-text: #5c6760;
+  }
+}
+
+.badge[class*='floor-state--'] {
+  border: 1px solid var(--state-border);
+  background: var(--state-bg);
+  color: var(--state-text);
+}
+
+.floor {
+  &__zones {
+    @include m.breakpoint(desktop) {
+      margin-left: auto;
+    }
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    list-style: none;
+    font-size: 0.813rem;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+
+  &__swatch {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--state-border);
+    border-radius: 3px;
+    background: var(--state-bg);
+  }
+
+  &__notice {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    background: var(--status-pending-bg);
+    color: var(--status-pending-text);
+    font-size: 0.844rem;
+    font-weight: 600;
+  }
+
+  &__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+
+    @include m.breakpoint(desktop) {
+      grid-template-columns: minmax(0, 1fr) 320px;
+    }
+  }
+
+  &__zones-list {
+    display: grid;
+    gap: 16px;
+  }
+
+  &__zone {
+    padding: 20px;
+
+    h2 {
+      margin-bottom: 16px;
+      font-size: 0.875rem;
+      font-weight: 800;
+    }
+
+    &--terrace {
+      background: repeating-linear-gradient(135deg, #fff 0 10px, #fbfaf5 10px 20px);
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 20px 14px;
+    justify-items: center;
+  }
+
+  &__detail {
+    padding: 18px;
+    font-size: 0.844rem;
+
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 0.781rem;
+      font-weight: 700;
+    }
+
+    .btn {
+      margin: 18px 0 8px;
+    }
+  }
+
+  &__detail-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+
+    h2 {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+  }
+
+  &__muted {
+    color: var(--color-text-muted);
+    font-size: 0.813rem;
+  }
+
+  &__empty {
+    padding: 24px 8px;
+    color: var(--color-text-muted);
+    text-align: center;
+
+    svg {
+      margin: 0 auto 8px;
+    }
+  }
+
+  &__bookings {
+    display: grid;
+    gap: 6px;
+    list-style: none;
+
+    button {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: 0.813rem;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    span {
+      color: var(--color-text-muted);
+      font-weight: 400;
+    }
+  }
+
+  &__notice &__bookings {
+    margin-top: 8px;
+  }
+}
+
+.floor-table {
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--state-text);
+
+  &[aria-pressed='true'] {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  &__chairs {
+    display: flex;
+    justify-content: space-evenly;
+
+    i {
+      width: 18px;
+      height: 10px;
+      border: 2px solid var(--state-border);
+      border-radius: 4px;
+      background: var(--color-surface);
+    }
+  }
+
+  &__top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 88px;
+    height: 58px;
+    border: 2.5px solid var(--state-border);
+    border-radius: 10px;
+    background: var(--state-bg);
+    font-size: 0.813rem;
+
+    small {
+      font-size: 0.688rem;
+    }
+  }
+}

@@ -138,6 +138,28 @@ export const getCalendar = (params: Params, signal?: AbortSignal) =>
     { signal },
   )
 
+export type TableState = 'AVAILABLE' | 'RESERVED' | 'OCCUPIED' | 'DISABLED'
+
+export interface FloorTable extends TableSummary {
+  is_active: boolean
+  state: TableState
+  current_booking: BookingEvent | null
+  upcoming: BookingEvent[]
+}
+
+export interface FloorPlan {
+  date: string
+  time: string
+  closed: boolean
+  counts: Record<Lowercase<TableState>, number>
+  tables: FloorTable[]
+  overdue_in_progress: BookingEvent[]
+}
+
+/** Without date and time, the server answers for the current moment. */
+export const getFloorPlan = (params: Params, signal?: AbortSignal) =>
+  apiFetch<FloorPlan>('GET', withParams('/api/tables/status/', params), { signal })
+
 export const getAvailability = (params: Params, signal?: AbortSignal) =>
   apiFetch<Availability>('GET', withParams('/api/availability/', params), { signal })
 

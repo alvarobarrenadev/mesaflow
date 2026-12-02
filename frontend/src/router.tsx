@@ -2,6 +2,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router'
 
 import { RequireStaff } from './auth/guards'
 import { PanelLayout } from './layouts/PanelLayout'
+import { FloorPlanPage } from './pages/FloorPlanPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PanelHomePage } from './pages/PanelHomePage'
@@ -34,6 +35,11 @@ export const routes: RouteObject[] = [
             path: 'reservas',
             element: <ReservationsPage />,
             handle: { meta: { title: 'Reservas', subtitle: 'Gestión completa de reservas' } },
+          },
+          {
+            path: 'plano',
+            element: <FloorPlanPage />,
+            handle: { meta: { title: 'Plano de mesas', subtitle: 'Estado de las mesas por zona' } },
           },
           {
             path: '*',
