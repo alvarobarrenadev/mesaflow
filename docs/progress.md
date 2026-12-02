@@ -103,6 +103,18 @@ Fecha / fase / requisitos / cambios / comandos exactos / resultados reales / inc
 - Decisión: D34.
 - Gate 006: **superado** en local.
 
+### 02/12/2026 · 007-public-booking
+
+- Requisitos: R02, R03, R13, R18 (AC10, AC11, AC16).
+- Cambios: `GET /api/public/restaurant/`; portal en `/` y `/reservar` con tres pasos, horas reales por turno, máximo 6 comensales y 30 días, aviso de demostración, foco en cada paso y datos solo en memoria; enlace al portal desde el panel. Clave de idempotencia compartida con el formulario del panel (`useIdempotencyKey`).
+- Comandos y resultados reales:
+  - `pytest` → 235 passed (T02, T13, T17 y T23 públicos ya cubiertos en 004 y reejecutados; nuevo: contacto público).
+  - `pnpm lint` sin avisos; `pnpm test` → 23 passed; `pnpm build` → OK.
+  - `pnpm test:e2e` → 8 passed: T19 (reserva desde el móvil con doble clic, referencia, una sola fila en el panel, nada en URL ni almacenamiento, recarga sin datos) y T20 (la última mesa se ocupa entre la selección y la confirmación: vuelta al paso 1, hora deshabilitada y datos conservados).
+  - Capturas revisadas a 390 y 1280 px; sin desbordamiento horizontal a 390 px.
+- Decisión: D35.
+- Gate 007: **superado** en local.
+
 ## Spec activa
 
-`007-public-portal` — pendiente de iniciar. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002 a 006 cerradas.
+`008-floor-plan` — pendiente de iniciar. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002 a 007 cerradas.
