@@ -20,6 +20,7 @@ from .serializers import (
     BookingUpdateSerializer,
     CalendarQuery,
     FloorPlanQuery,
+    InstantQuery,
     PublicBookingSerializer,
     SeriesPreviewSerializer,
     SeriesSerializer,
@@ -28,6 +29,7 @@ from .serializers import (
     availability_payload,
     booking_detail,
     booking_event,
+    dashboard_payload,
     floor_plan_payload,
     series_preview,
 )
@@ -120,6 +122,13 @@ class FloorPlanView(APIView):
     def get(self, request):
         plan = selectors.floor_plan(validated(FloorPlanQuery, request.query_params))
         return Response(floor_plan_payload(plan))
+
+
+@method_decorator(never_cache, name="dispatch")
+class DashboardView(APIView):
+    def get(self, request):
+        data = selectors.dashboard(validated(InstantQuery, request.query_params))
+        return Response(dashboard_payload(data))
 
 
 @method_decorator(never_cache, name="dispatch")

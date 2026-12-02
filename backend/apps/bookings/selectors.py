@@ -1,4 +1,4 @@
-"""Read-only queries for the booking list, calendar and floor plan."""
+"""Read-only queries for the booking list, calendar, floor plan and dashboard."""
 
 import datetime
 from collections import defaultdict
@@ -7,12 +7,13 @@ from django.db.models import Q
 
 from apps.core import clock
 from apps.restaurant.models import Table
-from apps.restaurant.services import service_windows, windows_by_date
+from apps.restaurant.services import get_settings, service_windows, windows_by_date
 
 from .models import BLOCKING_STATUSES, Booking, Status
-from .services import day_bounds, local, to_aware
+from .services import day_bounds, day_slots, local, to_aware
 
 MAX_UPCOMING_PER_TABLE = 5
+MAX_UPCOMING_DASHBOARD = 6
 
 SEARCH_FIELDS = (
     "reference",
@@ -164,4 +165,64 @@ def floor_plan(query: dict) -> dict:
         "overdue": Booking.objects.select_related("table")
         .filter(table__in=tables, status=Status.IN_PROGRESS, end_at__lte=now)
         .order_by("end_at", "id"),
+    }
+
+
+# --- Dashboard (BR12) ---------------------------------------------------------------
+
+
+def dashboard(query: dict) -> dict:
+    """Daily activity plus occupancy at one instant; both are kept apart on purpose."""
+    at = resolve_instant(query)
+    day_start, day_end = day_bounds(at.date())
+    bookings = list(
+        Booking.objects.select_related("table")
+        .filter(start_at__gte=day_start, start_at__lt=day_end)
+        .exclude(status__in=[Status.CANCELLED, Status.NO_SHOW])
+        .order_by("start_at", "id")
+    )
+    counts = count_states(table_states(list(Table.objects.all()), at))
+    active = counts["available"] + counts["reserved"] + counts["occupied"]
+    busy = counts["reserved"] + counts["occupied"]
+
+    windows = service_windows(at.date())
+    by_service = {window.service: [] for window in windows}
+    for booking in bookings:
+        begins = local(booking.start_at).time()
+        service = next(
+            (w.service for w in windows if w.opening_time <= begins < w.closing_time), None
+        )
+        by_service.setdefault(service, []).append(booking)
+
+    settings = get_settings()
+    starts = [
+        slot.start_at
+        for slot in day_slots(
+            at.date(), settings.booking_interval_minutes, settings.reservation_duration_minutes
+        )
+    ]
+    # Every bookable start is shown, plus older bookings that left the current grid.
+    hourly = dict.fromkeys(sorted({*starts, *(booking.start_at for booking in bookings)}), 0)
+    for booking in bookings:
+        hourly[booking.start_at] += 1
+
+    threshold = max(clock.now(), day_start)
+    return {
+        "at": at,
+        "closed": is_closed(at),
+        "reservations_count": len(bookings),
+        "guests_count": sum(booking.guests for booking in bookings),
+        "active_tables": active,
+        "available_tables": counts["available"],
+        "reserved_tables": counts["reserved"],
+        "occupied_tables": counts["occupied"],
+        "occupancy_percent": round(100 * busy / active) if active else None,
+        "hourly": hourly,
+        "services": by_service,
+        "upcoming": [
+            booking
+            for booking in bookings
+            if booking.status in (Status.PENDING, Status.CONFIRMED)
+            and booking.start_at >= threshold
+        ][:MAX_UPCOMING_DASHBOARD],
     }

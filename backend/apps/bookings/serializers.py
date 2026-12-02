@@ -186,6 +186,24 @@ def floor_plan_payload(plan: dict) -> dict:
     }
 
 
+def dashboard_payload(data: dict) -> dict:
+    return {
+        **{name: value for name, value in data.items() if name != "at"},
+        "date": data["at"].date().isoformat(),
+        "time": f"{data['at']:%H:%M}",
+        "hourly": [
+            {"time": f"{local(start):%H:%M}", "count": count}
+            for start, count in data["hourly"].items()
+        ],
+        # A null service groups bookings outside the current opening hours.
+        "services": [
+            {"service": service, "count": len(items), "guests": sum(b.guests for b in items)}
+            for service, items in data["services"].items()
+        ],
+        "upcoming": [booking_event(booking) for booking in data["upcoming"]],
+    }
+
+
 def booking_detail(booking: Booking) -> dict:
     return {
         "id": booking.id,
