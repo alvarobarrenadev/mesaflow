@@ -41,14 +41,25 @@ class ServiceWindow:
     closing_time: datetime.time
 
 
+def windows_by_date(
+    start: datetime.date, end: datetime.date
+) -> dict[datetime.date, list[ServiceWindow]]:
+    """Enabled services of every civil date in [start, end); empty list on closed days."""
+    closed = set(
+        Closure.objects.filter(date__gte=start, date__lt=end).values_list("date", flat=True)
+    )
+    weekly: dict[int, list[ServiceWindow]] = {}
+    for row in Availability.objects.filter(is_enabled=True).order_by("opening_time"):
+        weekly.setdefault(row.weekday, []).append(
+            ServiceWindow(row.service, row.opening_time, row.closing_time)
+        )
+    dates = (start + datetime.timedelta(days=i) for i in range((end - start).days))
+    return {date: [] if date in closed else weekly.get(date.weekday(), []) for date in dates}
+
+
 def service_windows(local_date: datetime.date) -> list[ServiceWindow]:
     """Enabled services for a civil date, empty if the day has an exceptional closure."""
-    if Closure.objects.filter(date=local_date).exists():
-        return []
-    rows = Availability.objects.filter(weekday=local_date.weekday(), is_enabled=True).order_by(
-        "opening_time"
-    )
-    return [ServiceWindow(r.service, r.opening_time, r.closing_time) for r in rows]
+    return windows_by_date(local_date, local_date + datetime.timedelta(days=1))[local_date]
 
 
 def active_capacity() -> int:

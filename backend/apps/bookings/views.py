@@ -3,6 +3,7 @@ import uuid
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -10,16 +11,19 @@ from apps.core import rate_limit
 from apps.core.exceptions import ApiError
 from apps.core.permissions import CsrfProtectedAllowAny
 
-from . import services
+from . import selectors, services
 from .models import Booking
 from .serializers import (
     AvailabilityQuery,
+    BookingListQuery,
     BookingUpdateSerializer,
+    CalendarQuery,
     PublicBookingSerializer,
     StaffBookingSerializer,
     VersionSerializer,
     availability_payload,
     booking_detail,
+    booking_event,
 )
 
 
@@ -80,8 +84,20 @@ class StaffAvailabilityView(APIView):
         return Response(availability_payload(result, staff=True))
 
 
+class BookingPagination(PageNumberPagination):
+    page_size = 20
+    max_page_size = 100
+    page_size_query_param = "page_size"
+
+
 @method_decorator(never_cache, name="dispatch")
 class BookingCollectionView(APIView):
+    def get(self, request):
+        bookings = selectors.list_bookings(validated(BookingListQuery, request.query_params))
+        paginator = BookingPagination()
+        page = paginator.paginate_queryset(bookings, request, view=self)
+        return paginator.get_paginated_response([booking_detail(booking) for booking in page])
+
     def post(self, request):
         key = idempotency_key(request)
         data = validated(StaffBookingSerializer, request.data)
@@ -89,6 +105,14 @@ class BookingCollectionView(APIView):
         if replay:
             return Response(replay)
         return Response(booking_detail(booking), status=201)
+
+
+@method_decorator(never_cache, name="dispatch")
+class BookingCalendarView(APIView):
+    def get(self, request):
+        bookings, closed = selectors.calendar(validated(CalendarQuery, request.query_params))
+        events = [booking_event(booking) for booking in bookings]
+        return Response({"events": events, "closed_periods": closed})
 
 
 @method_decorator(never_cache, name="dispatch")

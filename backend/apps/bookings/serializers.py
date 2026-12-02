@@ -2,8 +2,12 @@ import re
 
 from rest_framework import serializers
 
+from apps.restaurant.models import Service, Zone
+
 from .models import MAX_GUESTS, MIN_GUESTS, Booking, Status
 from .services import allowed_actions, local
+
+MAX_CALENDAR_DAYS = 42
 
 PHONE_PATTERN = re.compile(r"^\+?[\d\s().-]+$", re.ASCII)
 
@@ -25,6 +29,33 @@ class AvailabilityQuery(serializers.Serializer):
     date = serializers.DateField()
     guests = serializers.IntegerField(min_value=MIN_GUESTS, max_value=MAX_GUESTS)
     exclude_booking_id = serializers.IntegerField(min_value=1, required=False)
+
+
+class BookingFilters(serializers.Serializer):
+    table = serializers.IntegerField(min_value=1, required=False)
+    zone = serializers.ChoiceField(choices=Zone.choices, required=False)
+    status = serializers.ChoiceField(choices=Status.choices, required=False)
+
+
+class BookingListQuery(BookingFilters):
+    search = serializers.CharField(max_length=254, required=False, allow_blank=True)
+    date = serializers.DateField(required=False)
+
+
+class CalendarQuery(BookingFilters):
+    """Local dates, end exclusive."""
+
+    start = serializers.DateField()
+    end = serializers.DateField()
+    service = serializers.ChoiceField(choices=Service.choices, required=False)
+
+    def validate(self, attrs):
+        days = (attrs["end"] - attrs["start"]).days
+        if not 1 <= days <= MAX_CALENDAR_DAYS:
+            raise serializers.ValidationError(
+                {"end": [f"El rango debe tener entre 1 y {MAX_CALENDAR_DAYS} días."]}
+            )
+        return attrs
 
 
 class PublicBookingSerializer(StrictSerializer):
@@ -90,6 +121,19 @@ def table_summary(table) -> dict:
 
 def _iso(value):
     return local(value).isoformat() if value else None
+
+
+def booking_event(booking: Booking) -> dict:
+    return {
+        "id": booking.id,
+        "reference": booking.reference,
+        "customer_name": booking.customer_name,
+        "guests": booking.guests,
+        "table": table_summary(booking.table),
+        "status": booking.status,
+        "start_at": _iso(booking.start_at),
+        "end_at": _iso(booking.end_at),
+    }
 
 
 def booking_detail(booking: Booking) -> dict:
