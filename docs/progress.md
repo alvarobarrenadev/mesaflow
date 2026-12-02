@@ -127,6 +127,19 @@ Fecha / fase / requisitos / cambios / comandos exactos / resultados reales / inc
 - Decisión: D36.
 - Gate 008: **superado** en local.
 
+### 02/12/2026 · 009-restaurant-admin
+
+- Requisitos: R09, R10, R15 (AC09, AC14).
+- Cambios: `GET/PATCH /api/settings/` y `PATCH /api/auth/me/`; validadores compartidos en `apps.core.serializers`. Interfaz de mesas, horarios, cierres, contacto y perfil; los conflictos 409 muestran las referencias con enlace a la reserva; el personal de sala lo ve en solo lectura.
+- Comandos y resultados reales:
+  - `pytest` → 271 passed (17 nuevos): contacto y reflejo en el portal, datos fijos rechazados, personal 403, perfil propio sin campos protegidos. T15 y T17 reejecutados.
+  - `pnpm lint` sin avisos; `pnpm test` → 23 passed; `pnpm build` → OK.
+  - `pnpm test:e2e` → 12 passed (3 nuevos): AC09 completo (cierre y desactivación bloqueados con referencia, se cancela la reserva y ambos se guardan), error de turno en línea y AC14 con portal y personal en solo lectura.
+  - Capturas revisadas de las tres pantallas a 1280 px y de horarios a 390 px; sin desbordamiento horizontal a 390 px. Corregido: el aviso de conflicto quedaba fuera de la vista y las horas se partían en móvil.
+- Integrado: AC09 (pendiente desde 003 y 004) y perfil propio (D25).
+- Decisión: D37.
+- Gate 009: **superado** en local.
+
 ## Spec activa
 
-`009-restaurant-admin` — pendiente de iniciar. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002 a 008 cerradas.
+`010-dashboard` — pendiente de iniciar. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002 a 009 cerradas.
