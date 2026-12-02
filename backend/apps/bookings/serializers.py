@@ -38,6 +38,15 @@ class AvailabilityQuery(serializers.Serializer):
     exclude_booking_id = serializers.IntegerField(min_value=1, required=False)
 
 
+class InstantQuery(serializers.Serializer):
+    date = serializers.DateField(required=False)
+    time = serializers.TimeField(input_formats=["%H:%M"], required=False)
+
+
+class FloorPlanQuery(InstantQuery):
+    zone = serializers.ChoiceField(choices=Zone.choices, required=False)
+
+
 class BookingFilters(serializers.Serializer):
     table = serializers.IntegerField(min_value=1, required=False)
     zone = serializers.ChoiceField(choices=Zone.choices, required=False)
@@ -173,6 +182,26 @@ def booking_event(booking: Booking) -> dict:
         "status": booking.status,
         "start_at": _iso(booking.start_at),
         "end_at": _iso(booking.end_at),
+    }
+
+
+def floor_plan_payload(plan: dict) -> dict:
+    return {
+        "date": plan["at"].date().isoformat(),
+        "time": f"{plan['at']:%H:%M}",
+        "closed": plan["closed"],
+        "counts": plan["counts"],
+        "tables": [
+            {
+                **table_summary(table),
+                "is_active": table.is_active,
+                "state": state,
+                "current_booking": current and booking_event(current),
+                "upcoming": [booking_event(booking) for booking in upcoming],
+            }
+            for table, state, current, upcoming in plan["tables"]
+        ],
+        "overdue_in_progress": [booking_event(booking) for booking in plan["overdue"]],
     }
 
 

@@ -18,6 +18,7 @@ from .serializers import (
     BookingListQuery,
     BookingUpdateSerializer,
     CalendarQuery,
+    FloorPlanQuery,
     PublicBookingSerializer,
     SeriesPreviewSerializer,
     SeriesSerializer,
@@ -26,6 +27,7 @@ from .serializers import (
     availability_payload,
     booking_detail,
     booking_event,
+    floor_plan_payload,
     series_preview,
 )
 
@@ -116,6 +118,13 @@ class BookingCalendarView(APIView):
         bookings, closed = selectors.calendar(validated(CalendarQuery, request.query_params))
         events = [booking_event(booking) for booking in bookings]
         return Response({"events": events, "closed_periods": closed})
+
+
+@method_decorator(never_cache, name="dispatch")
+class FloorPlanView(APIView):
+    def get(self, request):
+        plan = selectors.floor_plan(validated(FloorPlanQuery, request.query_params))
+        return Response(floor_plan_payload(plan))
 
 
 @method_decorator(never_cache, name="dispatch")
