@@ -1,4 +1,4 @@
-import type { Service, Status, Zone } from '../api/bookings'
+import type { Service, Status, UnavailableReason, Zone } from '../api/bookings'
 
 export const TIME_ZONE = 'Europe/Madrid'
 
@@ -13,6 +13,12 @@ export const STATUS_LABELS: Record<Status, string> = {
 
 export const ZONE_LABELS: Record<Zone, string> = { INTERIOR: 'Interior', TERRACE: 'Terraza' }
 export const SERVICE_LABELS: Record<Service, string> = { LUNCH: 'Comida', DINNER: 'Cena' }
+export const REASON_LABELS: Record<UnavailableReason, string> = {
+  CLOSED: 'cerrado',
+  NO_CAPACITY: 'sin mesa para esos comensales',
+  PAST: 'ya ha pasado',
+  FULL: 'completo',
+}
 export const ORIGIN_LABELS = { ONLINE: 'Online', MANUAL: 'Manual' }
 
 /** The API sends timestamps with the restaurant offset, so the civil parts are literal. */

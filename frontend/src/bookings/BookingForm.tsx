@@ -8,24 +8,28 @@ import {
   type Service,
   type Slot,
   createBooking,
+  createSeries,
   getAvailability,
   updateBooking,
 } from '../api/bookings'
 import { isApiError } from '../api/client'
 import { ErrorAlert } from '../components/ErrorAlert'
 import { Field } from '../components/Field'
-import { SERVICE_LABELS, ZONE_LABELS, addDays, datePart, timePart, today } from './format'
+import {
+  REASON_LABELS,
+  SERVICE_LABELS,
+  ZONE_LABELS,
+  addDays,
+  datePart,
+  timePart,
+  today,
+} from './format'
 import type { Prefill } from './panelContext'
-import { useRefreshRestaurantData } from './queries'
+import { useRefreshRestaurantData, useSeriesPreview } from './queries'
+import { SeriesFields } from './SeriesFields'
 
 const STAFF_HORIZON_DAYS = 90
 const SERVICES: Service[] = ['LUNCH', 'DINNER']
-const REASONS = {
-  CLOSED: 'cerrado',
-  NO_CAPACITY: 'sin mesa para esos comensales',
-  PAST: 'ya ha pasado',
-  FULL: 'completo',
-}
 
 interface BookingFormProps {
   booking?: Booking
@@ -71,6 +75,7 @@ export function BookingForm({ booking, prefill, onDirty, onSaved, onReload }: Bo
   // Frozen on purpose: a background refetch must not hide someone else's changes.
   const [version] = useState(booking?.version ?? 0)
   const [values, setValues] = useState(initial)
+  const [occurrences, setOccurrences] = useState<number | null>(null)
   const attempt = useRef({ payload: '', key: '' })
   const schedulable = !booking || booking.allowed_actions.includes('reschedule')
 
@@ -107,6 +112,19 @@ export function BookingForm({ booking, prefill, onDirty, onSaved, onReload }: Bo
     table_id: schedulable ? tableId : initial.table_id,
   }
 
+  const preview = useSeriesPreview(
+    occurrences && effective.time
+      ? {
+          date: effective.date,
+          time: effective.time,
+          guests: effective.guests,
+          table_id: effective.table_id,
+          occurrence_count: occurrences,
+        }
+      : null,
+  )
+  const seriesBlocked = occurrences !== null && !(preview.data?.valid && !preview.isFetching)
+
   const mutation = useMutation({
     mutationFn: async (input: BookingInput) => {
       if (booking) {
@@ -114,9 +132,22 @@ export function BookingForm({ booking, prefill, onDirty, onSaved, onReload }: Bo
         return { id: saved.id, message: 'Reserva actualizada.' }
       }
       // Same data keeps the key, so retries and double clicks never duplicate.
-      const payload = JSON.stringify(input)
+      const payload = JSON.stringify([input, occurrences])
       if (attempt.current.payload !== payload) {
         attempt.current = { payload, key: crypto.randomUUID() }
+      }
+      if (occurrences) {
+        const series = await createSeries(
+          { ...input, occurrence_count: occurrences },
+          attempt.current.key,
+        )
+        const references = series.bookings.map((item) => item.reference).join(', ')
+        return {
+          id: series.bookings[0]?.id,
+          message: series.replayed
+            ? `La serie ${series.series_reference} ya estaba registrada: ${references}.`
+            : `Serie ${series.series_reference} creada: ${references}.`,
+        }
       }
       const created = await createBooking(input, attempt.current.key)
       return 'id' in created
@@ -128,7 +159,10 @@ export function BookingForm({ booking, prefill, onDirty, onSaved, onReload }: Bo
       onSaved(result)
     },
     onError: (error) => {
-      if (isApiError(error, 'booking_conflict')) void availability.refetch()
+      if (isApiError(error, 'booking_conflict') || isApiError(error, 'series_conflict')) {
+        void availability.refetch()
+        if (occurrences) void preview.refetch()
+      }
     },
   })
 
@@ -138,9 +172,11 @@ export function BookingForm({ booking, prefill, onDirty, onSaved, onReload }: Bo
   }
   const errors = isApiError(mutation.error) ? mutation.error.fields : {}
 
+  const submitLabel = booking ? 'Guardar cambios' : occurrences ? 'Confirmar serie' : 'Crear reserva'
+
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
-    if (!mutation.isPending) mutation.mutate(effective)
+    if (!mutation.isPending && !seriesBlocked) mutation.mutate(effective)
   }
 
   return (
@@ -219,7 +255,7 @@ export function BookingForm({ booking, prefill, onDirty, onSaved, onReload }: Bo
                             }
                           >
                             {item.time}–{item.end_time}
-                            {item.reason ? ` · ${REASONS[item.reason]}` : ''}
+                            {item.reason ? ` · ${REASON_LABELS[item.reason]}` : ''}
                           </option>
                         ))}
                       </optgroup>
@@ -253,6 +289,18 @@ export function BookingForm({ booking, prefill, onDirty, onSaved, onReload }: Bo
               </select>
             )}
           </Field>
+          {!booking && (
+            <SeriesFields
+              occurrences={occurrences}
+              onChange={(value) => {
+                setOccurrences(value)
+                onDirty()
+              }}
+              hasTime={Boolean(effective.time)}
+              fixedTable={effective.table_id !== null}
+              preview={preview}
+            />
+          )}
         </fieldset>
       ) : (
         <p className="booking-form__hint">
@@ -329,8 +377,12 @@ export function BookingForm({ booking, prefill, onDirty, onSaved, onReload }: Bo
         )}
       </fieldset>
 
-      <button type="submit" className="btn btn--primary btn--block" disabled={mutation.isPending}>
-        {mutation.isPending ? 'Guardando…' : booking ? 'Guardar cambios' : 'Crear reserva'}
+      <button
+        type="submit"
+        className="btn btn--primary btn--block"
+        disabled={mutation.isPending || seriesBlocked}
+      >
+        {mutation.isPending ? 'Guardando…' : submitLabel}
       </button>
     </form>
   )

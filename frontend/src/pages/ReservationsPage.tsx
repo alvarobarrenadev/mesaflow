@@ -120,6 +120,7 @@ export function ReservationsPage() {
                       <td className="data-table__reference">{booking.reference}</td>
                       <td>
                         <strong>{booking.customer_name}</strong>
+                        {booking.series && <span className="badge badge--series">Serie</span>}
                         <div className="data-table__secondary">{booking.customer_phone}</div>
                       </td>
                       <td>{formatDate(datePart(booking.start_at))}</td>

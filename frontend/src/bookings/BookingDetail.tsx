@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { CalendarDays, Globe, MessageSquare, User, Users } from 'lucide-react'
+import { CalendarDays, Globe, MessageSquare, Repeat, User, Users } from 'lucide-react'
 import { useState } from 'react'
 
 import { type Booking, type Transition, transitionBooking } from '../api/bookings'
@@ -97,6 +97,18 @@ export function BookingDetail({ booking, confirmCancel = false, onEdit }: Bookin
             </p>
           </div>
         </li>
+        {booking.series && (
+          <li>
+            <Repeat size={18} aria-hidden="true" />
+            <div>
+              <strong>
+                Serie semanal · {booking.series.occurrence_index} de {booking.series.occurrence_count}
+              </strong>
+              <p>{booking.series.reference}</p>
+              <p>Editar o cancelar esta reserva no cambia las demás.</p>
+            </div>
+          </li>
+        )}
         {booking.notes && (
           <li>
             <MessageSquare size={18} aria-hidden="true" />

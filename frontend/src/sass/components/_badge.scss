@@ -20,6 +20,14 @@ $statuses: (
   white-space: nowrap;
 }
 
+.badge--series {
+  margin-left: 6px;
+  padding: 2px 7px;
+  background: #efeae0;
+  color: #6b5e3f;
+  font-size: 0.656rem;
+}
+
 // Exposed as variables because FullCalendar receives event colours as options.
 :root {
   @each $name, $colors in $statuses {

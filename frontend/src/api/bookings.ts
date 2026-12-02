@@ -34,7 +34,12 @@ export interface Booking extends BookingEvent {
   customer_phone: string
   origin: 'ONLINE' | 'MANUAL'
   notes: string
-  series: { id: number; reference: string; occurrence_index: number } | null
+  series: {
+    id: number
+    reference: string
+    occurrence_index: number
+    occurrence_count: number
+  } | null
   arrived_at: string | null
   completed_at: string | null
   created_at: string
@@ -50,12 +55,14 @@ export interface Page<T> {
   results: T[]
 }
 
+export type UnavailableReason = 'CLOSED' | 'NO_CAPACITY' | 'PAST' | 'FULL'
+
 export interface Slot {
   time: string
   end_time: string
   service: Service
   available: boolean
-  reason?: 'CLOSED' | 'NO_CAPACITY' | 'PAST' | 'FULL'
+  reason?: UnavailableReason
   available_tables: TableSummary[]
 }
 
@@ -83,6 +90,25 @@ export interface BookingInput {
   customer_phone: string
   notes: string
   status: 'PENDING' | 'CONFIRMED'
+}
+
+export interface SeriesPreviewInput {
+  date: string
+  time: string
+  guests: number
+  table_id: number | null
+  occurrence_count: number
+}
+
+export interface SeriesPreview {
+  valid: boolean
+  occurrences: {
+    date: string
+    time: string
+    available: boolean
+    table?: TableSummary
+    reason?: UnavailableReason
+  }[]
 }
 
 export type BookingChanges = Partial<Omit<BookingInput, 'status'>> & { version: number }
@@ -125,6 +151,24 @@ export const createBooking = (body: BookingInput, idempotencyKey: string) =>
     '/api/bookings/',
     { body, headers: { 'Idempotency-Key': idempotencyKey } },
   )
+
+/** Checks the dates without writing or holding capacity. */
+export const previewSeries = (body: SeriesPreviewInput, signal?: AbortSignal) =>
+  apiFetch<SeriesPreview>('POST', '/api/bookings/recurring/preview/', { body, signal })
+
+/** All occurrences or none. A replay returns the minimal original result. */
+export const createSeries = (
+  body: BookingInput & { occurrence_count: number },
+  idempotencyKey: string,
+) =>
+  apiFetch<{
+    series_reference: string
+    bookings: { id?: number; reference: string }[]
+    replayed?: true
+  }>('POST', '/api/bookings/recurring/', {
+    body,
+    headers: { 'Idempotency-Key': idempotencyKey },
+  })
 
 export const updateBooking = (id: number, body: BookingChanges) =>
   apiFetch<Booking>('PATCH', `/api/bookings/${id}/`, { body })

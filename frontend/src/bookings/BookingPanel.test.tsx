@@ -100,6 +100,49 @@ describe('booking panel', () => {
     expect(writes()[0].body).toMatchObject({ date, time: '14:00', guests: 2, table_id: null })
   })
 
+  it('previews a weekly series and blocks it until every date is available', async () => {
+    let valid = false
+    const { user, writes } = open({ mode: 'create', prefill: { date, time: '14:00' } }, () => {
+      const last = writes().at(-1)
+      if (last?.url === '/api/bookings/recurring/') {
+        return {
+          status: 201,
+          body: { series_reference: 'SER-TEST', bookings: [booking, { ...booking, id: 6, reference: 'RES-2' }] },
+        }
+      }
+      return {
+        status: 200,
+        body: {
+          valid,
+          occurrences: [
+            { date, time: '14:00', available: true, table },
+            valid
+              ? { date: addDays(date, 7), time: '14:00', available: true, table }
+              : { date: addDays(date, 7), time: '14:00', available: false, reason: 'CLOSED' },
+          ],
+        },
+      }
+    })
+    await user.click(screen.getByText('Abrir'))
+    await screen.findByRole('option', { name: '14:00–15:30' })
+    await user.type(screen.getByLabelText('Nombre'), 'Ana')
+    await user.type(screen.getByLabelText('Correo electrónico'), 'ana@example.invalid')
+    await user.type(screen.getByLabelText('Teléfono'), '600000001')
+    await user.click(screen.getByLabelText('Reserva recurrente (semanal)'))
+    expect(await screen.findByText('No disponible: cerrado')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Confirmar serie' })).toBeDisabled()
+    expect(writes()[0].body).toEqual({ date, time: '14:00', guests: 2, table_id: null, occurrence_count: 4 })
+
+    valid = true
+    await user.selectOptions(screen.getByLabelText('Número de reservas'), '2')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Confirmar serie' })).toBeEnabled())
+    await user.click(screen.getByRole('button', { name: 'Confirmar serie' }))
+    expect(await screen.findByText('Serie SER-TEST creada: RES-TEST, RES-2.')).toBeInTheDocument()
+    const created = writes().filter((call) => call.url === '/api/bookings/recurring/')
+    expect(created).toHaveLength(1)
+    expect(created[0].body).toMatchObject({ occurrence_count: 2, customer_name: 'Ana' })
+  })
+
   it('sends only changed fields with the version and offers reload when stale', async () => {
     const { user, writes } = open({ mode: 'edit', id: 5 }, () =>
       failure(409, 'stale_version', 'La reserva ha cambiado.'),

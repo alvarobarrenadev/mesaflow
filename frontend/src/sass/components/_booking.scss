@@ -67,3 +67,58 @@
     gap: 8px;
   }
 }
+
+.series {
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+
+  &__toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.844rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--color-primary);
+    }
+  }
+
+  .field {
+    margin: 14px 0;
+  }
+
+  .booking-form__hint {
+    margin-bottom: 0;
+  }
+
+  &__dates {
+    list-style: none;
+    font-size: 0.813rem;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 12px;
+      padding: 8px 0;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .is-conflict {
+      color: var(--color-danger-text);
+      font-weight: 600;
+    }
+  }
+
+  &__warning {
+    margin-top: 8px;
+    color: var(--color-danger-text);
+    font-size: 0.813rem;
+  }
+}
