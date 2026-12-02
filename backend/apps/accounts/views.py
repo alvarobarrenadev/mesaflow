@@ -10,10 +10,11 @@ from rest_framework.views import APIView
 from apps.core import rate_limit
 from apps.core.exceptions import ApiError
 from apps.core.permissions import CsrfProtectedAllowAny
+from apps.core.serializers import validated
 
 from .permissions import IsRestaurantStaff, request_role
 from .roles import user_role
-from .serializers import LoginSerializer, user_payload
+from .serializers import LoginSerializer, ProfileSerializer, user_payload
 
 
 @method_decorator([never_cache, ensure_csrf_cookie], name="dispatch")
@@ -69,3 +70,11 @@ class MeView(APIView):
 
     def get(self, request):
         return Response(user_payload(request.user, request_role(request)))
+
+    def patch(self, request):
+        changes = validated(ProfileSerializer, request.data, partial=True)
+        for field, value in changes.items():
+            setattr(request.user, field, value)
+        if changes:
+            request.user.save(update_fields=list(changes))
+        return self.get(request)

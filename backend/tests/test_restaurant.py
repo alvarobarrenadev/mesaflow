@@ -238,3 +238,46 @@ def test_public_restaurant_returns_only_brand_and_contact(api, db):
         "email": "reservas@casaoliva.example",
     }
     assert send(api, "post", "/api/public/restaurant/").status_code == 405
+
+
+def test_admin_updates_contact_and_portal_reflects_it(admin_client, make_table):
+    make_table(capacity=4), make_table("M02", capacity=6, is_active=False)
+    body = admin_client.get("/api/settings/").json()
+    assert (body["name"], body["cuisine"], body["capacity"]) == (
+        "Casa Oliva",
+        "Mediterránea contemporánea",
+        4,
+    )
+    response = send(admin_client, "patch", "/api/settings/", {"phone": "+34 911 222 333"})
+    assert response.json()["phone"] == "+34 911 222 333"
+    assert admin_client.get("/api/public/restaurant/").json()["phone"] == "+34 911 222 333"
+    settings = get_settings()
+    assert (settings.address, settings.reservation_duration_minutes) == (
+        "Calle Mayor 14, Madrid",
+        90,
+    )
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"name": "Otro"},
+        {"capacity": 100},
+        {"cuisine": "Otra"},
+        {"reservation_duration_minutes": 60},
+        {"phone": "abc"},
+        {"email": "x"},
+        {"address": ""},
+    ],
+)
+def test_contact_rejects_fixed_or_invalid_data(admin_client, changes):
+    assert send(admin_client, "patch", "/api/settings/", changes).status_code == 400
+    assert get_settings().phone == "910 000 000"
+
+
+def test_staff_reads_settings_but_cannot_edit(staff_client):
+    assert staff_client.get("/api/settings/").status_code == 200
+    denied = send(staff_client, "patch", "/api/settings/", {"phone": "911222333"})
+    assert (denied.status_code, denied.json()["code"]) == (403, "permission_denied")
+    staff_client.logout()
+    assert staff_client.get("/api/settings/").status_code == 403

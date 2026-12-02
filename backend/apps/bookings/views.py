@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from apps.core import rate_limit
 from apps.core.exceptions import ApiError
 from apps.core.permissions import CsrfProtectedAllowAny
+from apps.core.serializers import validated
 
 from . import selectors, services
 from .models import Booking
@@ -30,12 +31,6 @@ from .serializers import (
     floor_plan_payload,
     series_preview,
 )
-
-
-def validated(serializer_class, data, **kwargs) -> dict:
-    serializer = serializer_class(data=data, **kwargs)
-    serializer.is_valid(raise_exception=True)
-    return dict(serializer.validated_data)
 
 
 def idempotency_key(request) -> uuid.UUID:

@@ -2,9 +2,10 @@ import re
 
 from rest_framework import serializers
 
-from apps.bookings.serializers import StrictSerializer
+from apps.core.serializers import StrictSerializer, validate_phone
 
 from .models import (
+    RESTAURANT_CUISINE,
     RESTAURANT_NAME,
     TABLE_CODE_PATTERN,
     BookingInterval,
@@ -48,6 +49,15 @@ class ClosureSerializer(StrictSerializer):
     reason = serializers.CharField(max_length=120)
 
 
+class ContactSerializer(StrictSerializer):
+    address = serializers.CharField(max_length=200)
+    phone = serializers.CharField(max_length=32)
+    email = serializers.EmailField(max_length=254)
+
+    def validate_phone(self, value):
+        return validate_phone(value)
+
+
 def contact_payload(settings) -> dict:
     return {
         "name": RESTAURANT_NAME,
@@ -55,6 +65,11 @@ def contact_payload(settings) -> dict:
         "phone": settings.phone,
         "email": settings.email,
     }
+
+
+def settings_payload(settings, capacity: int) -> dict:
+    """Contact plus fixed or derived data, which is never editable."""
+    return {**contact_payload(settings), "cuisine": RESTAURANT_CUISINE, "capacity": capacity}
 
 
 def table_payload(table) -> dict:

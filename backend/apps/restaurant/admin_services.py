@@ -77,6 +77,14 @@ def replace_hours(rows: list[ScheduleRow], duration_minutes: int, interval_minut
         settings.save()
 
 
+def update_contact(changes: dict) -> None:
+    # Same row as the mutex: lock it so a concurrent hours change is not overwritten.
+    with availability_write() as settings:
+        for field, value in changes.items():
+            setattr(settings, field, value)
+        settings.save()
+
+
 def _check_closure_date(date: datetime.date, exclude_id=None) -> None:
     if date < local(clock.now()).date():
         raise ApiError("validation_error", fields={"date": ["La fecha ya ha pasado."]})

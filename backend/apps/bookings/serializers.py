@@ -1,7 +1,6 @@
-import re
-
 from rest_framework import serializers
 
+from apps.core.serializers import StrictSerializer, validate_phone
 from apps.restaurant.models import Service, Zone
 
 from .models import (
@@ -15,21 +14,6 @@ from .models import (
 from .services import Occurrence, allowed_actions, local
 
 MAX_CALENDAR_DAYS = 42
-
-PHONE_PATTERN = re.compile(r"^\+?[\d\s().-]+$", re.ASCII)
-
-
-class StrictSerializer(serializers.Serializer):
-    """Rejects unknown fields instead of ignoring them."""
-
-    def to_internal_value(self, data):
-        if isinstance(data, dict):
-            unknown = set(data) - set(self.fields)
-            if unknown:
-                raise serializers.ValidationError(
-                    {name: ["Campo no permitido."] for name in sorted(unknown)}
-                )
-        return super().to_internal_value(data)
 
 
 class AvailabilityQuery(serializers.Serializer):
@@ -84,10 +68,7 @@ class PublicBookingSerializer(StrictSerializer):
     notes = serializers.CharField(max_length=500, allow_blank=True, default="")
 
     def validate_customer_phone(self, value):
-        digits = sum(char.isdigit() for char in value)
-        if not PHONE_PATTERN.match(value) or not 7 <= digits <= 15:
-            raise serializers.ValidationError("Introduce un teléfono válido.")
-        return value
+        return validate_phone(value)
 
 
 class StaffBookingSerializer(PublicBookingSerializer):

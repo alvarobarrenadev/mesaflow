@@ -8,7 +8,7 @@ from django.core.management import CommandError, call_command
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from .conftest import PASSWORD, csrf, login, make_user
+from .conftest import PASSWORD, csrf, login, make_user, send
 
 
 @pytest.mark.django_db
@@ -217,3 +217,29 @@ def test_create_staff_rejects_weak_or_missing_password(monkeypatch):
     monkeypatch.setattr("os.isatty", lambda fd: False)
     with pytest.raises(CommandError):
         call_command("create_staff", "sin_clave", email="s@example.invalid")
+
+
+def test_profile_updates_only_own_name_and_email(staff_client, staff_user):
+    response = send(
+        staff_client,
+        "patch",
+        "/api/auth/me/",
+        {"first_name": "Lola", "last_name": "", "email": "lola@example.invalid"},
+    )
+    assert response.status_code == 200
+    assert (response.json()["first_name"], response.json()["role"]) == ("Lola", "staff")
+    staff_user.refresh_from_db()
+    assert staff_user.email == "lola@example.invalid"
+
+
+@pytest.mark.parametrize("field", ["username", "role", "password", "is_superuser", "groups", "id"])
+def test_profile_rejects_protected_fields(staff_client, staff_user, field):
+    response = send(staff_client, "patch", "/api/auth/me/", {field: "admin", "first_name": "X"})
+    assert response.status_code == 400
+    staff_user.refresh_from_db()
+    assert (staff_user.first_name, staff_user.is_superuser) == ("Lucía", False)
+
+
+def test_profile_requires_session_and_csrf(staff_client):
+    assert staff_client.patch("/api/auth/me/", {"first_name": "X"}).status_code == 403
+    assert send(APIClient(), "patch", "/api/auth/me/", {"first_name": "X"}).status_code == 403

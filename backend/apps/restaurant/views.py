@@ -5,21 +5,23 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.permissions import IsRestaurantAdmin, IsRestaurantStaff
-from apps.bookings.views import validated
 from apps.core.permissions import CsrfProtectedAllowAny
+from apps.core.serializers import validated
 
 from . import admin_services
 from .models import Closure, Table
 from .serializers import (
     ClosureSerializer,
+    ContactSerializer,
     HoursSerializer,
     TableSerializer,
     closure_payload,
     contact_payload,
     hours_payload,
+    settings_payload,
     table_payload,
 )
-from .services import ScheduleRow, current_schedule, get_settings
+from .services import ScheduleRow, active_capacity, current_schedule, get_settings
 
 
 @method_decorator(never_cache, name="dispatch")
@@ -65,6 +67,15 @@ class HoursView(ConfigurationView):
             data["reservation_duration_minutes"],
             data["booking_interval_minutes"],
         )
+        return self.get(request)
+
+
+class SettingsView(ConfigurationView):
+    def get(self, request):
+        return Response(settings_payload(get_settings(), active_capacity()))
+
+    def patch(self, request):
+        admin_services.update_contact(validated(ContactSerializer, request.data, partial=True))
         return self.get(request)
 
 
