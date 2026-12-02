@@ -53,6 +53,17 @@ Fecha / fase / requisitos / cambios / comandos exactos / resultados reales / inc
 - Decisiones: D25–D27. Pendiente de integración: rate limit de login (004, D26), edición de perfil propio (009, D25).
 - Gate 002: **superado** en local (AC01).
 
+### 02/12/2026 · 003-restaurant-configuration
+
+- Requisitos: R09, R10 (G003; T24). Solo persistencia, validación estructural y servicios; sin API de mutación hasta integrar la protección de reservas.
+- Cambios: app `restaurant` con `RestaurantSettings` (singleton pk=1), `Table`, `Availability` y `Closure`, con constraints en DB; migración de datos con settings y 14 turnos; `services.py` (`lock_restaurant`, `service_windows`, `validate_schedule`, `active_capacity`); comando `seed_demo`. Cuentas mediante `create_staff`, sin contraseñas por defecto. Contacto ficticio con email en dominio reservado `.example`.
+- Comandos y resultados reales:
+  - DB temporal vacía: `migrate` → OK; `seed_demo` → 12 creadas, 44 plazas; segunda ejecución → 0 creadas, 12 existentes, 44 plazas; `migrate restaurant zero` y `migrate restaurant` → OK. DB temporal eliminada.
+  - `pytest` → 41 passed (22 nuevos). `ruff check`, `manage.py check`, `makemigrations --check` → OK.
+  - Regresión: `pnpm lint` sin avisos, `pnpm test` 15 passed, `pnpm test:e2e` 3 passed.
+- Pendiente de integración: T07 y T15 requieren reservas (004); AC09 se verifica tras 004/009.
+- Gate G003: **superado** en local.
+
 ## Spec activa
 
-`003-restaurant-configuration` — en curso. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002 cerrada.
+`004-booking-engine` — en curso. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002 y 003 cerradas.
