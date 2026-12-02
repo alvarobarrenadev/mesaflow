@@ -140,6 +140,18 @@ Fecha / fase / requisitos / cambios / comandos exactos / resultados reales / inc
 - Decisión: D37.
 - Gate 009: **superado** en local.
 
+### 02/12/2026 · 010-dashboard
+
+- Requisitos: R11, R12 (AC12).
+- Cambios: `GET /api/dashboard/` con BR12 sobre la función de estado de 008; página con indicadores, gráfico por hora de inicio (Chart.js) y tabla equivalente, estado de mesas, turnos, próximas reservas y accesos a calendario y plano. Se actualiza cada minuto en "Ahora" y tras cualquier cambio. Sustituye la página provisional.
+- Dependencia: chart.js 4.6.2, sin envoltorio de React; la página se carga en diferido.
+- Comandos y resultados reales:
+  - `pytest` → 283 passed (12 nuevos, T16): contadores iguales a los del plano en seis instantes, fin exacto, terminales, cero mesas activas, reservas fuera de turno, día cerrado y consultas acotadas.
+  - `pnpm lint` sin avisos; `pnpm test` → 23 passed; `pnpm build` → OK; `pnpm test:e2e` → 13 passed, cinco ejecuciones completas. Una ejecución anterior falló al arrancar el servidor: la comprobación de la base en `start-backend.sh` podía dar un falso negativo por `pipefail`; causa probable, corregida.
+  - Capturas revisadas a 390 y 1280 px; sin desbordamiento horizontal a 390 y 768 px.
+- Decisión: D38.
+- Gate 010: **superado** en local.
+
 ## Spec activa
 
-`010-dashboard` — pendiente de iniciar. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002 a 009 cerradas.
+`011-final-validation` — en curso. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002 a 010 cerradas.
