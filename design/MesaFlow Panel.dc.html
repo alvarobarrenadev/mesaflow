@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap"/>
+  <style>
+    body{margin:0;background:#F6F5F0;}
+    *{box-sizing:border-box;}
+    ::placeholder{color:#8a9188;}
+    a{color:#234438;}
+    a:hover{color:#1a3329;}
+    @keyframes slideIn{from{transform:translateX(100%);}to{transform:translateX(0);}}
+    @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+    @keyframes dropIn{from{opacity:0;transform:translateY(-6px) scale(.98);}to{opacity:1;transform:translateY(0) scale(1);}}
+    @media (max-width: 860px) {
+      .mf-burger { display: flex !important; }
+      .mf-sidebar { transform: translateX(-100%) !important; }
+      .mf-sidebar.mf-open { transform: translateX(0) !important; }
+      .mf-main { margin-left: 0 !important; }
+      .mf-dash-grid, .mf-stat-grid, .mf-svc-grid, .mf-floor-grid, .mf-hours-grid { grid-template-columns: 1fr !important; }
+      .mf-hours-row { grid-template-columns: 1fr !important; }
+    }
+    @media (max-width: 1100px) { .mf-stat-grid { grid-template-columns: repeat(2,1fr) !important; } }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 2px solid #234438; outline-offset: 2px;
+    }
+  </style>
+</helmet>
+
+<div style="font-family:'Manrope',sans-serif;color:#202923;min-height:100vh;background:#F6F5F0;">
+
+  <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
+      <div style="width:100%;max-width:380px;">
+        <div style="display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:36px;">
+          {{ logoMark }}
+        </div>
+        <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:12px;padding:32px 28px;box-shadow:0 1px 3px rgba(32,41,35,0.06);">
+          <div style="font-size:20px;font-weight:700;margin-bottom:4px;">Acceder al panel</div>
+          <div style="font-size:13.5px;color:#5c6760;margin-bottom:24px;">Gestión de reservas | Casa Oliva</div>
+
+          <sc-if value="{{ loginError }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;gap:8px;align-items:flex-start;background:oklch(0.95 0.03 25);border:1px solid oklch(0.75 0.09 25);color:oklch(0.32 0.12 25);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:18px;">
+              {{ icons.alertCircle }}
+              <span>Usuario o contraseña incorrectos.</span>
+            </div>
+          </sc-if>
+
+          <div style="margin-bottom:16px;">
+            <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:#3a443d;">Usuario o correo electrónico</label>
+            <input type="text" value="{{ loginUser }}" onChange="{{ onLoginUserChange }}" placeholder="empleado@casaoliva.es" style="width:100%;padding:10px 12px;border:1px solid #D8D4C7;border-radius:8px;font-size:14px;font-family:inherit;outline:none;background:#FFFFFF;"/>
+          </div>
+          <div style="margin-bottom:8px;">
+            <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:#3a443d;">Contraseña</label>
+            <div style="position:relative;">
+              <input type="{{ loginPassInputType }}" value="{{ loginPass }}" onChange="{{ onLoginPassChange }}" placeholder="&bull;&bull;&bull;&bull;" style="width:100%;padding:10px 40px 10px 12px;border:1px solid #D8D4C7;border-radius:8px;font-size:14px;font-family:inherit;outline:none;background:#FFFFFF;"/>
+              <button onClick="{{ toggleLoginPassVisible }}" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#5c6760;padding:4px;display:flex;">
+                {{ loginEyeIcon }}
+              </button>
+            </div>
+          </div>
+          <div style="font-size:12px;color:#8a9188;margin-bottom:20px;">Demo: cualquier usuario, contraseña <strong>1234</strong></div>
+          <button onClick="{{ onLoginSubmit }}" style="width:100%;background:#234438;color:#FFFFFF;border:none;border-radius:8px;padding:12px;font-size:14.5px;font-weight:700;font-family:inherit;cursor:pointer;">Iniciar sesión</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isApp }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;min-height:100vh;">
+
+      <sc-if value="{{ sidebarOpen }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ closeSidebar }}" style="position:fixed;inset:0;background:rgba(20,28,23,0.4);z-index:40;animation:fadeIn .15s ease;"></div>
+      </sc-if>
+
+      <div class="mf-sidebar {{ sidebarOpenClass }}" style="width:260px;flex-shrink:0;background:#234438;color:#F6F5F0;display:flex;flex-direction:column;padding:20px 16px;position:fixed;top:0;left:0;bottom:0;height:100vh;z-index:50;transition:transform .2s ease;">
+        <div style="display:flex;align-items:center;gap:10px;padding:4px 8px 20px 8px;">
+          {{ logoMarkLight }}
+        </div>
+        <div style="background:rgba(246,245,240,0.08);border-radius:8px;padding:10px 12px;margin-bottom:20px;">
+          <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.05em;color:#A8B5A2;margin-bottom:2px;">Restaurante</div>
+          <div style="font-size:14px;font-weight:700;">Casa Oliva</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:2px;flex:1;">
+          <sc-for list="{{ navItems }}" as="nav" hint-placeholder-count="8">
+            <button onClick="{{ nav.onClick }}" disabled="{{ nav.disabled }}" style="display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:8px;border:none;background:{{ nav.bg }};color:{{ nav.color }};font-family:inherit;font-size:13.5px;font-weight:600;cursor:{{ nav.cursor }};text-align:left;width:100%;">
+              {{ nav.icon }}
+              <span style="flex:1;">{{ nav.label }}</span>
+              <sc-if value="{{ nav.soon }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:9.5px;font-weight:700;background:rgba(246,245,240,0.12);padding:2px 6px;border-radius:5px;letter-spacing:0.02em;">PRONTO</span>
+              </sc-if>
+            </button>
+          </sc-for>
+        </div>
+
+        <div style="border-top:1px solid rgba(246,245,240,0.14);padding-top:14px;margin-top:10px;">
+          <button onClick="{{ goPortal }}" style="display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:8px;border:1px dashed rgba(246,245,240,0.3);background:transparent;color:#F6F5F0;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;width:100%;text-align:left;margin-bottom:10px;">
+            {{ icons.globe }}<span>Ver portal público ↗</span>
+          </button>
+          <div style="display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;">
+            <div style="width:32px;height:32px;border-radius:50%;background:#A8B5A2;color:#234438;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;">EM</div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Elena Marín</div>
+              <div style="font-size:11.5px;color:#A8B5A2;">Encargada de sala</div>
+            </div>
+            <button onClick="{{ onLogout }}" title="Cerrar sesión" style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;border:none;background:transparent;color:#E7DEDC;cursor:pointer;flex-shrink:0;">
+              {{ icons.logOut }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mf-main" style="flex:1;min-width:0;display:flex;flex-direction:column;margin-left:260px;">
+        <div style="position:sticky;top:0;z-index:20;background:#F6F5F0;border-bottom:1px solid #E4E1D6;padding:16px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+          <button onClick="{{ openSidebar }}" style="display:none;background:none;border:none;cursor:pointer;color:#234438;" class="mf-burger">{{ icons.menu }}</button>
+          <div style="flex:1;min-width:160px;">
+            <div style="font-size:19px;font-weight:800;">{{ pageTitle }}</div>
+            <div style="font-size:13px;color:#5c6760;">{{ pageSubtitle }}</div>
+          </div>
+          <button onClick="{{ openNewReservation }}" style="display:flex;align-items:center;gap:8px;background:#234438;color:#FFFFFF;border:none;border-radius:8px;padding:10px 16px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;">
+            {{ icons.plus }}Nueva reserva
+          </button>
+        </div>
+
+        <div style="flex:1;padding:24px 28px 48px 28px;max-width:1280px;width:100%;margin:0 auto;">
+
+          <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px;">
+              <div style="display:flex;align-items:center;gap:4px;background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:4px;">
+                <button onClick="{{ onPrevDay }}" style="background:none;border:none;cursor:pointer;color:#234438;padding:6px;display:flex;">{{ icons.chevronLeft }}</button>
+                <div style="font-size:13.5px;font-weight:700;padding:0 10px;min-width:190px;text-align:center;">{{ selectedDateLabel }}</div>
+                <button onClick="{{ onNextDay }}" style="background:none;border:none;cursor:pointer;color:#234438;padding:6px;display:flex;">{{ icons.chevronRight }}</button>
+              </div>
+              <button onClick="{{ onToday }}" style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;color:#234438;cursor:pointer;">Hoy</button>
+              <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+                <span style="font-size:12.5px;color:#5c6760;">Hora de referencia</span>
+                <select value="{{ selectedHour }}" onChange="{{ onHourChange }}" style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:8px 10px;font-family:inherit;font-size:13px;font-weight:700;color:#234438;">
+                  <sc-for list="{{ hourOptions }}" as="h" hint-placeholder-count="6">
+                    <option value="{{ h }}">{{ h }}</option>
+                  </sc-for>
+                </select>
+              </div>
+            </div>
+
+            <div class="mf-stat-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;">
+              <sc-for list="{{ statCards }}" as="stat" hint-placeholder-count="4">
+                <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;padding:16px 18px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                    <div style="font-size:12px;font-weight:700;color:#5c6760;letter-spacing:0.01em;">{{ stat.label }}</div>
+                    <div style="color:{{ stat.iconColor }};">{{ stat.icon }}</div>
+                  </div>
+                  <div style="font-size:26px;font-weight:800;line-height:1;">{{ stat.value }}</div>
+                  <div style="font-size:12px;color:#8a9188;margin-top:6px;">{{ stat.hint }}</div>
+                </div>
+              </sc-for>
+            </div>
+
+            <div class="mf-dash-grid" style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:16px;align-items:start;">
+              <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;padding:20px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+                  <div style="font-size:14.5px;font-weight:800;">Reservas por hora</div>
+                  <div style="display:flex;gap:14px;font-size:12px;color:#5c6760;">
+                    <span style="display:flex;align-items:center;gap:5px;"><span style="width:9px;height:9px;border-radius:2px;background:#234438;display:inline-block;"></span>Comida</span>
+                    <span style="display:flex;align-items:center;gap:5px;"><span style="width:9px;height:9px;border-radius:2px;background:#A8B5A2;display:inline-block;"></span>Cena</span>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:flex-end;gap:10px;height:160px;padding:0 4px;">
+                  <sc-for list="{{ hourlyBars }}" as="bar" hint-placeholder-count="10">
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end;">
+                      <div style="font-size:11px;font-weight:700;color:#3a443d;">{{ bar.count }}</div>
+                      <div style="width:100%;max-width:28px;border-radius:4px 4px 0 0;background:{{ bar.color }};height:{{ bar.heightPx }};transition:height .2s ease;"></div>
+                      <div style="font-size:10.5px;color:#8a9188;">{{ bar.label }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px;">
+                <div style="font-size:14.5px;font-weight:800;">Ocupación de mesas</div>
+                <sc-for list="{{ tableSummary }}" as="ts" hint-placeholder-count="3">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;">
+                      <span style="display:flex;align-items:center;gap:6px;font-weight:600;"><span style="width:9px;height:9px;border-radius:50%;background:{{ ts.color }};display:inline-block;"></span>{{ ts.label }}</span>
+                      <span style="font-weight:700;">{{ ts.count }}</span>
+                    </div>
+                    <div style="height:6px;background:#EEEBE0;border-radius:3px;overflow:hidden;">
+                      <div style="height:100%;background:{{ ts.color }};width:{{ ts.pct }};"></div>
+                    </div>
+                  </div>
+                </sc-for>
+                <button onClick="{{ goFloorplan }}" style="margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #E4E1D6;background:#FFFFFF;border-radius:8px;padding:10px;font-size:13px;font-weight:700;color:#234438;cursor:pointer;font-family:inherit;width:100%;">{{ icons.layoutGrid }}Ver plano de mesas</button>
+              </div>
+            </div>
+
+            <div class="mf-svc-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+              <sc-for list="{{ serviceSummary }}" as="svc" hint-placeholder-count="2">
+                <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;padding:18px 20px;">
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                    <div style="color:#234438;">{{ svc.icon }}</div>
+                    <div style="font-size:14.5px;font-weight:800;">{{ svc.label }}</div>
+                    <div style="margin-left:auto;font-size:12px;color:#8a9188;">{{ svc.hours }}</div>
+                  </div>
+                  <div style="display:flex;gap:22px;">
+                    <div><div style="font-size:20px;font-weight:800;">{{ svc.reservations }}</div><div style="font-size:11.5px;color:#8a9188;">reservas</div></div>
+                    <div><div style="font-size:20px;font-weight:800;">{{ svc.diners }}</div><div style="font-size:11.5px;color:#8a9188;">comensales</div></div>
+                    <div><div style="font-size:20px;font-weight:800;">{{ svc.occupancy }}</div><div style="font-size:11.5px;color:#8a9188;">ocupación</div></div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;padding:20px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                <div style="font-size:14.5px;font-weight:800;">Próximas reservas</div>
+                <a href="#" onClick="{{ goToReservations }}" style="font-size:13px;font-weight:700;text-decoration:none;">Ver todas</a>
+              </div>
+              <div style="display:flex;flex-direction:column;">
+                <sc-for list="{{ upcomingReservations }}" as="r" hint-placeholder-count="5">
+                  <div onClick="{{ r.onClick }}" style="display:grid;grid-template-columns:64px 1.4fr 90px 70px 120px;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid #EEEBE0;cursor:pointer;">
+                    <div style="font-size:14px;font-weight:800;">{{ r.time }}</div>
+                    <div>
+                      <div style="font-size:13.5px;font-weight:700;">{{ r.name }}</div>
+                      <div style="font-size:11.5px;color:#8a9188;">{{ r.origin }}</div>
+                    </div>
+                    <div style="font-size:13px;color:#3a443d;display:flex;align-items:center;gap:5px;">{{ icons.users }}{{ r.guests }}</div>
+                    <div style="font-size:13px;font-weight:700;color:#3a443d;">{{ r.table }}</div>
+                    <div style="display:flex;justify-content:flex-end;">
+                      <span style="font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;background:{{ r.statusBg }};color:{{ r.statusColor }};">{{ r.statusLabel }}</span>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isCalendar }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+              <div style="display:flex;align-items:center;gap:4px;background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:4px;">
+                <button onClick="{{ onPrevDay }}" style="background:none;border:none;cursor:pointer;color:#234438;padding:6px;display:flex;">{{ icons.chevronLeft }}</button>
+                <div style="font-size:13.5px;font-weight:700;padding:0 10px;min-width:190px;text-align:center;">{{ selectedDateLabel }}</div>
+                <button onClick="{{ onNextDay }}" style="background:none;border:none;cursor:pointer;color:#234438;padding:6px;display:flex;">{{ icons.chevronRight }}</button>
+              </div>
+              <button onClick="{{ onToday }}" style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;color:#234438;cursor:pointer;">Hoy</button>
+              <div style="display:flex;background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:3px;margin-left:4px;">
+                <sc-for list="{{ calendarViews }}" as="cv" hint-placeholder-count="3">
+                  <button onClick="{{ cv.onClick }}" style="border:none;border-radius:6px;padding:7px 14px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;background:{{ cv.bg }};color:{{ cv.color }};">{{ cv.label }}</button>
+                </sc-for>
+              </div>
+              <div style="display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;">
+                <select value="{{ filterZone }}" onChange="{{ onFilterZoneChange }}" style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:8px 10px;font-family:inherit;font-size:12.5px;font-weight:600;color:#3a443d;">
+                  <option value="Todas">Todas las zonas</option>
+                  <option value="Interior">Interior</option>
+                  <option value="Terraza">Terraza</option>
+                </select>
+                <select value="{{ filterTable }}" onChange="{{ onFilterTableChange }}" style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:8px 10px;font-family:inherit;font-size:12.5px;font-weight:600;color:#3a443d;">
+                  <option value="Todas">Todas las mesas</option>
+                  <sc-for list="{{ allTableOptions }}" as="tOpt" hint-placeholder-count="12"><option value="{{ tOpt }}">Mesa {{ tOpt }}</option></sc-for>
+                </select>
+                <select value="{{ filterStatus }}" onChange="{{ onFilterStatusChange }}" style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:8px 10px;font-family:inherit;font-size:12.5px;font-weight:600;color:#3a443d;">
+                  <option value="Todos">Todos los estados</option>
+                  <option value="Pendiente">Pendiente</option>
+                  <option value="Confirmada">Confirmada</option>
+                  <option value="En curso">En curso</option>
+                  <option value="Completada">Completada</option>
+                  <option value="Cancelada">Cancelada</option>
+                  <option value="No asistió">No asistió</option>
+                </select>
+                <select value="{{ filterService }}" onChange="{{ onFilterServiceChange }}" style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:8px 10px;font-family:inherit;font-size:12.5px;font-weight:600;color:#3a443d;">
+                  <option value="Todos">Comida y cena</option>
+                  <option value="Comida">Solo comida</option>
+                  <option value="Cena">Solo cena</option>
+                </select>
+              </div>
+            </div>
+
+            <sc-if value="{{ isMonth }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;overflow:hidden;">
+                <div style="padding:14px 18px;border-bottom:1px solid #EEEBE0;font-size:14.5px;font-weight:800;text-transform:capitalize;">{{ monthLabel }}</div>
+                <div style="display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid #EEEBE0;">
+                  <sc-for list="{{ weekdayLabels }}" as="wd" hint-placeholder-count="7">
+                    <div style="padding:8px;text-align:center;font-size:11px;font-weight:700;color:#8a9188;text-transform:uppercase;">{{ wd }}</div>
+                  </sc-for>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(7,1fr);">
+                  <sc-for list="{{ monthCells }}" as="cell" hint-placeholder-count="42">
+                    <div onClick="{{ cell.onClick }}" style="min-height:96px;border-right:1px solid #F3F1E8;border-bottom:1px solid #F3F1E8;padding:8px;cursor:pointer;opacity:{{ cell.dimOpacity }};background:{{ cell.bg }};">
+                      <div style="display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:800;background:{{ cell.numBg }};color:{{ cell.numColor }};margin-bottom:6px;">{{ cell.num }}</div>
+                      <sc-if value="{{ cell.hasEvents }}" hint-placeholder-val="{{ false }}">
+                        <div style="font-size:11px;font-weight:700;color:#234438;background:#EEF2EC;border-radius:5px;padding:2px 6px;display:inline-block;">{{ cell.count }} res. &middot; {{ cell.guests }}p</div>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ isWeekOrDay }}" hint-placeholder-val="{{ true }}">
+            <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;overflow:hidden;overflow-x:auto;">
+              <div style="display:grid;grid-template-columns:60px 1fr;min-width:{{ calendarMinWidth }};">
+                <div></div>
+                <div style="display:grid;grid-template-columns:repeat({{ calendarDayCount }},1fr);border-bottom:1px solid #EEEBE0;">
+                  <sc-for list="{{ calendarDays }}" as="day" hint-placeholder-count="7">
+                    <div style="padding:12px 10px;text-align:center;border-left:1px solid #EEEBE0;background:{{ day.headerBg }};">
+                      <div style="font-size:11px;color:#8a9188;font-weight:700;text-transform:uppercase;">{{ day.weekday }}</div>
+                      <div style="font-size:15px;font-weight:800;color:{{ day.numColor }};">{{ day.num }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="max-height:620px;overflow-y:auto;display:grid;grid-template-columns:60px 1fr;min-width:{{ calendarMinWidth }};">
+                <div>
+                  <sc-for list="{{ timeSlots }}" as="slot" hint-placeholder-count="12">
+                    <div style="height:64px;text-align:right;padding-right:8px;font-size:11px;color:#8a9188;font-weight:600;transform:translateY(-6px);">{{ slot }}</div>
+                  </sc-for>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat({{ calendarDayCount }},1fr);position:relative;">
+                  <sc-for list="{{ calendarDays }}" as="day" hint-placeholder-count="7">
+                    <div style="border-left:1px solid #EEEBE0;position:relative;">
+                      <sc-for list="{{ timeSlots }}" as="slot" hint-placeholder-count="12">
+                        <div style="height:64px;border-bottom:1px solid #F3F1E8;background:{{ day.closedSlots }};"></div>
+                      </sc-for>
+                      <sc-for list="{{ day.events }}" as="ev" hint-placeholder-count="2">
+                        <div onClick="{{ ev.onClick }}" style="position:absolute;top:{{ ev.top }};height:{{ ev.height }};left:{{ ev.left }};width:{{ ev.width }};background:{{ ev.bg }};border-left:3px solid {{ ev.borderColor }};border-radius:6px;padding:6px 8px;cursor:pointer;overflow:hidden;">
+                          <div style="font-size:11px;font-weight:800;color:{{ ev.textColor }};">{{ ev.timeRange }}</div>
+                          <div style="font-size:12px;font-weight:700;color:{{ ev.textColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ ev.name }}</div>
+                          <div style="font-size:10.5px;color:{{ ev.textColor }};opacity:0.8;">{{ ev.guests }} pers. &middot; {{ ev.table }}</div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{ isReservations }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+              <div style="position:relative;flex:1;min-width:220px;">
+                <div style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#8a9188;">{{ icons.search }}</div>
+                <input type="text" value="{{ searchQuery }}" onChange="{{ onSearchChange }}" placeholder="Nombre, teléfono, correo o referencia" style="width:100%;padding:10px 12px 10px 36px;border:1px solid #D8D4C7;border-radius:9px;font-family:inherit;font-size:13.5px;outline:none;background:#FFFFFF;"/>
+              </div>
+              <select value="{{ filterStatus }}" onChange="{{ onFilterStatusChange }}" style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:9px 10px;font-family:inherit;font-size:13px;font-weight:600;color:#3a443d;">
+                <option value="Todos">Todos los estados</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="Confirmada">Confirmada</option>
+                <option value="En curso">En curso</option>
+                <option value="Completada">Completada</option>
+                <option value="Cancelada">Cancelada</option>
+                <option value="No asistió">No asistió</option>
+              </select>
+              <select value="{{ filterZone }}" onChange="{{ onFilterZoneChange }}" style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:9px 10px;font-family:inherit;font-size:13px;font-weight:600;color:#3a443d;">
+                <option value="Todas">Todas las zonas</option>
+                <option value="Interior">Interior</option>
+                <option value="Terraza">Terraza</option>
+              </select>
+              <select value="{{ filterTable }}" onChange="{{ onFilterTableChange }}" style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:9px 10px;font-family:inherit;font-size:13px;font-weight:600;color:#3a443d;">
+                <option value="Todas">Todas las mesas</option>
+                <sc-for list="{{ allTableOptions }}" as="tOpt" hint-placeholder-count="12"><option value="{{ tOpt }}">Mesa {{ tOpt }}</option></sc-for>
+              </select>
+              <input type="date" value="{{ filterDate }}" onChange="{{ onFilterDateChange }}" style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:9px 10px;font-family:inherit;font-size:13px;font-weight:600;color:#3a443d;"/>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;overflow:hidden;">
+              <div style="overflow-x:auto;">
+                <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:860px;">
+                  <thead>
+                    <tr style="border-bottom:1px solid #E4E1D6;">
+                      <th style="text-align:left;padding:12px 14px;color:#5c6760;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:0.02em;">Referencia</th>
+                      <th style="text-align:left;padding:12px 14px;color:#5c6760;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:0.02em;">Cliente</th>
+                      <th style="text-align:left;padding:12px 14px;color:#5c6760;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:0.02em;">Fecha</th>
+                      <th style="text-align:left;padding:12px 14px;color:#5c6760;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:0.02em;">Hora</th>
+                      <th style="text-align:center;padding:12px 14px;color:#5c6760;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:0.02em;">Com.</th>
+                      <th style="text-align:left;padding:12px 14px;color:#5c6760;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:0.02em;">Mesa</th>
+                      <th style="text-align:left;padding:12px 14px;color:#5c6760;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:0.02em;">Estado</th>
+                      <th style="text-align:left;padding:12px 14px;color:#5c6760;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:0.02em;">Origen</th>
+                      <th style="text-align:right;padding:12px 14px;color:#5c6760;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:0.02em;">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <sc-for list="{{ filteredReservations }}" as="r" hint-placeholder-count="8">
+                      <tr style="border-bottom:1px solid #EEEBE0;">
+                        <td style="padding:12px 14px;font-weight:700;color:#234438;">{{ r.ref }}</td>
+                        <td style="padding:12px 14px;">
+                          <div style="display:flex;align-items:center;gap:6px;font-weight:700;">{{ r.name }}<sc-if value="{{ r.isRecurring }}" hint-placeholder-val="{{ false }}"><span style="font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:20px;background:#EFEAE0;color:#6b5e3f;">SERIE</span></sc-if></div>
+                          <div style="font-size:11.5px;color:#8a9188;">{{ r.phone }}</div>
+                        </td>
+                        <td style="padding:12px 14px;color:#3a443d;">{{ r.date }}</td>
+                        <td style="padding:12px 14px;font-weight:700;">{{ r.time }}</td>
+                        <td style="padding:12px 14px;text-align:center;">{{ r.guests }}</td>
+                        <td style="padding:12px 14px;font-weight:600;">{{ r.table }}</td>
+                        <td style="padding:12px 14px;"><span style="font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;background:{{ r.statusBg }};color:{{ r.statusColor }};white-space:nowrap;">{{ r.statusLabel }}</span></td>
+                        <td style="padding:12px 14px;color:#5c6760;">{{ r.origin }}</td>
+                        <td style="padding:12px 14px;">
+                          <div style="display:flex;gap:6px;justify-content:flex-end;">
+                            <button onClick="{{ r.onView }}" title="Consultar" style="background:none;border:1px solid #E4E1D6;border-radius:6px;padding:6px;cursor:pointer;color:#234438;display:flex;">{{ icons.eye }}</button>
+                            <button onClick="{{ r.onEdit }}" disabled="{{ r.editDisabled }}" title="Editar" style="background:none;border:1px solid #E4E1D6;border-radius:6px;padding:6px;cursor:pointer;color:{{ r.editColor }};display:flex;">{{ icons.edit }}</button>
+                            <button onClick="{{ r.onCancel }}" disabled="{{ r.cancelDisabled }}" title="Cancelar" style="background:none;border:1px solid #E4E1D6;border-radius:6px;padding:6px;cursor:pointer;color:{{ r.cancelColor }};display:flex;">{{ icons.x }}</button>
+                          </div>
+                        </td>
+                      </tr>
+                    </sc-for>
+                  </tbody>
+                </table>
+              </div>
+
+              <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:56px 20px;color:#8a9188;">
+                  {{ icons.searchX }}
+                  <div style="font-size:14.5px;font-weight:700;color:#3a443d;">Sin resultados</div>
+                  <div style="font-size:13px;">No se encontraron reservas con estos filtros.</div>
+                </div>
+              </sc-if>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-top:1px solid #EEEBE0;flex-wrap:wrap;gap:10px;">
+                <div style="font-size:12.5px;color:#8a9188;">Mostrando {{ pageInfo }}</div>
+                <div style="display:flex;gap:6px;">
+                  <button onClick="{{ onPrevPage }}" style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:7px;padding:6px 12px;font-family:inherit;font-size:12.5px;font-weight:700;color:#234438;cursor:pointer;">Anterior</button>
+                  <button onClick="{{ onNextPage }}" style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:7px;padding:6px 12px;font-family:inherit;font-size:12.5px;font-weight:700;color:#234438;cursor:pointer;">Siguiente</button>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isFloorplan }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+              <div style="display:flex;align-items:center;gap:4px;background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:4px;">
+                <button onClick="{{ onPrevDay }}" style="background:none;border:none;cursor:pointer;color:#234438;padding:6px;display:flex;">{{ icons.chevronLeft }}</button>
+                <div style="font-size:13.5px;font-weight:700;padding:0 10px;min-width:190px;text-align:center;">{{ selectedDateLabel }}</div>
+                <button onClick="{{ onNextDay }}" style="background:none;border:none;cursor:pointer;color:#234438;padding:6px;display:flex;">{{ icons.chevronRight }}</button>
+              </div>
+              <button onClick="{{ onToday }}" style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;color:#234438;cursor:pointer;">Hoy</button>
+              <select value="{{ selectedHour }}" onChange="{{ onHourChange }}" style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:8px 10px;font-family:inherit;font-size:13px;font-weight:700;color:#234438;">
+                <sc-for list="{{ hourOptions }}" as="h" hint-placeholder-count="6"><option value="{{ h }}">{{ h }}</option></sc-for>
+              </select>
+              <button onClick="{{ useCurrentTime }}" style="display:flex;align-items:center;gap:7px;background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;color:#234438;cursor:pointer;">{{ icons.clock }}Hora actual</button>
+              <div style="display:flex;background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:3px;margin-left:auto;">
+                <button onClick="{{ onFloorAll }}" style="border:none;border-radius:6px;padding:7px 14px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;background:{{ floorZoneAllBg }};color:{{ floorZoneAllColor }};">Todas</button>
+                <button onClick="{{ onFloorInterior }}" style="border:none;border-radius:6px;padding:7px 14px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;background:{{ floorZoneIntBg }};color:{{ floorZoneIntColor }};">Interior</button>
+                <button onClick="{{ onFloorTerraza }}" style="border:none;border-radius:6px;padding:7px 14px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;background:{{ floorZoneTerBg }};color:{{ floorZoneTerColor }};">Terraza</button>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:18px;background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;padding:12px 16px;">
+              <div style="display:flex;gap:18px;flex-wrap:wrap;">
+                <sc-for list="{{ floorLegend }}" as="lg" hint-placeholder-count="4">
+                  <span style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#3a443d;"><span style="width:12px;height:12px;border-radius:3px;border:2px solid {{ lg.color }};display:inline-block;"></span>{{ lg.label }}</span>
+                </sc-for>
+              </div>
+              <div style="display:flex;gap:16px;flex-wrap:wrap;">
+                <sc-for list="{{ floorOccCounts }}" as="oc" hint-placeholder-count="4">
+                  <span style="font-size:12.5px;color:#5c6760;"><strong style="color:{{ oc.color }};font-size:14px;">{{ oc.count }}</strong> {{ oc.label }}</span>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start;" class="mf-floor-grid">
+              <div style="display:flex;flex-direction:column;gap:16px;">
+                <sc-if value="{{ hasInterior }}" hint-placeholder-val="{{ true }}">
+                  <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;padding:20px;">
+                    <div style="font-size:14px;font-weight:800;margin-bottom:16px;color:#3a443d;">Sala interior</div>
+                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px 20px;justify-items:center;">
+                      <sc-for list="{{ floorInterior }}" as="t" hint-placeholder-count="8">
+                        <div onClick="{{ t.onClick }}" style="position:relative;width:84px;height:84px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                          <sc-for list="{{ t.chairs }}" as="ch" hint-placeholder-count="4">
+                            <div style="{{ ch.style }}background:#FFFFFF;border:2px solid {{ t.border }};"></div>
+                          </sc-for>
+                          <div style="width:{{ t.w }};height:{{ t.h }};border-radius:{{ t.shape }};background:{{ t.bg }};border:2.5px solid {{ t.border }};outline:{{ t.outline }};outline-offset:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;">
+                            <div style="font-size:12.5px;font-weight:800;color:{{ t.text }};">{{ t.id }}</div>
+                            <div style="font-size:9.5px;color:{{ t.text }};opacity:0.85;">{{ t.cap }}p</div>
+                          </div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ hasTerraza }}" hint-placeholder-val="{{ true }}">
+                  <div style="background:repeating-linear-gradient(135deg,#FFFFFF,#FFFFFF 10px,#FBFAF5 10px,#FBFAF5 20px);border:1px solid #E4E1D6;border-radius:10px;padding:20px;">
+                    <div style="font-size:14px;font-weight:800;margin-bottom:16px;color:#3a443d;">Terraza</div>
+                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px 20px;justify-items:center;">
+                      <sc-for list="{{ floorTerraza }}" as="t" hint-placeholder-count="4">
+                        <div onClick="{{ t.onClick }}" style="position:relative;width:84px;height:84px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                          <sc-for list="{{ t.chairs }}" as="ch" hint-placeholder-count="4">
+                            <div style="{{ ch.style }}background:#FFFFFF;border:2px solid {{ t.border }};"></div>
+                          </sc-for>
+                          <div style="width:{{ t.w }};height:{{ t.h }};border-radius:{{ t.shape }};background:{{ t.bg }};border:2.5px solid {{ t.border }};outline:{{ t.outline }};outline-offset:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;">
+                            <div style="font-size:12.5px;font-weight:800;color:{{ t.text }};">{{ t.id }}</div>
+                            <div style="font-size:9.5px;color:{{ t.text }};opacity:0.85;">{{ t.cap }}p</div>
+                          </div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-if>
+              </div>
+
+              <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;padding:18px;position:sticky;top:84px;">
+                <sc-if value="{{ hasFloorSelection }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+                    <div style="font-size:16px;font-weight:800;">Mesa {{ floorSelectedPanel.id }}</div>
+                    <span style="font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;background:{{ floorSelectedPanel.statusBg }};color:{{ floorSelectedPanel.statusColor }};">{{ floorSelectedPanel.status }}</span>
+                  </div>
+                  <div style="font-size:13px;color:#5c6760;margin-bottom:16px;">{{ floorSelectedPanel.cap }} comensales &middot; {{ floorSelectedPanel.zone }}</div>
+
+                  <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:#8a9188;margin-bottom:8px;">Franja consultada</div>
+                  <sc-if value="{{ floorSelectedPanel.hasCurrent }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
+                      <sc-for list="{{ floorSelectedPanel.current }}" as="cr" hint-placeholder-count="1">
+                        <div onClick="{{ cr.onClick }}" style="background:#F6F5F0;border-radius:8px;padding:10px 12px;cursor:pointer;">
+                          <div style="font-size:13.5px;font-weight:700;">{{ cr.name }}</div>
+                          <div style="font-size:12px;color:#5c6760;">{{ cr.time }} &middot; {{ cr.guests }} comensales</div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                  <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:#8a9188;margin-bottom:8px;">Próximas reservas</div>
+                  <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:18px;max-height:200px;overflow-y:auto;">
+                    <sc-for list="{{ floorSelectedPanel.upcoming }}" as="up" hint-placeholder-count="3">
+                      <div onClick="{{ up.onClick }}" style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:7px 9px;border-radius:7px;cursor:pointer;border:1px solid #EEEBE0;">
+                        <span style="color:#3a443d;">{{ up.label }} &middot; {{ up.time }}</span>
+                        <span style="font-weight:700;">{{ up.name }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+
+                  <sc-if value="{{ floorSelectedPanel.canCreate }}" hint-placeholder-val="{{ false }}">
+                    <button onClick="{{ floorSelectedPanel.onCreate }}" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#234438;color:#FFFFFF;border:none;border-radius:8px;padding:11px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;">{{ icons.plus }}Reservar esta mesa</button>
+                  </sc-if>
+                </sc-if>
+                <sc-if value="{{ noFloorSelection }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:30px 10px;color:#8a9188;">
+                    {{ icons.layoutGrid }}
+                    <div style="font-size:13.5px;">Selecciona una mesa en el plano para ver su información.</div>
+                  </div>
+                </sc-if>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isTables }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+              <div style="display:flex;background:#FFFFFF;border:1px solid #E4E1D6;border-radius:9px;padding:3px;">
+                <button onClick="{{ onFloorAll }}" style="border:none;border-radius:6px;padding:7px 14px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;background:{{ floorZoneAllBg }};color:{{ floorZoneAllColor }};">Todas</button>
+                <button onClick="{{ onFloorInterior }}" style="border:none;border-radius:6px;padding:7px 14px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;background:{{ floorZoneIntBg }};color:{{ floorZoneIntColor }};">Interior</button>
+                <button onClick="{{ onFloorTerraza }}" style="border:none;border-radius:6px;padding:7px 14px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;background:{{ floorZoneTerBg }};color:{{ floorZoneTerColor }};">Terraza</button>
+              </div>
+              <button onClick="{{ openNewTable }}" style="margin-left:auto;display:flex;align-items:center;gap:8px;background:#234438;color:#FFFFFF;border:none;border-radius:8px;padding:9px 16px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;">{{ icons.plus }}Nueva mesa</button>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;overflow:hidden;">
+              <div style="overflow-x:auto;">
+                <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:560px;">
+                  <thead>
+                    <tr style="border-bottom:1px solid #E4E1D6;">
+                      <th style="text-align:left;padding:12px 14px;color:#5c6760;font-weight:700;font-size:11.5px;text-transform:uppercase;">Mesa</th>
+                      <th style="text-align:center;padding:12px 14px;color:#5c6760;font-weight:700;font-size:11.5px;text-transform:uppercase;">Capacidad</th>
+                      <th style="text-align:left;padding:12px 14px;color:#5c6760;font-weight:700;font-size:11.5px;text-transform:uppercase;">Zona</th>
+                      <th style="text-align:left;padding:12px 14px;color:#5c6760;font-weight:700;font-size:11.5px;text-transform:uppercase;">Estado</th>
+                      <th style="text-align:right;padding:12px 14px;color:#5c6760;font-weight:700;font-size:11.5px;text-transform:uppercase;">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <sc-for list="{{ tableRows }}" as="t" hint-placeholder-count="12">
+                      <tr style="border-bottom:1px solid #EEEBE0;">
+                        <td style="padding:12px 14px;font-weight:700;">{{ t.id }}</td>
+                        <td style="padding:12px 14px;text-align:center;">{{ t.cap }}</td>
+                        <td style="padding:12px 14px;color:#3a443d;">{{ t.zone }}</td>
+                        <td style="padding:12px 14px;"><span style="font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;background:{{ t.statusBg }};color:{{ t.statusColor }};">{{ t.statusLabel }}</span></td>
+                        <td style="padding:12px 14px;">
+                          <div style="display:flex;gap:6px;justify-content:flex-end;">
+                            <button onClick="{{ t.onEdit }}" title="Editar" style="background:none;border:1px solid #E4E1D6;border-radius:6px;padding:6px 10px;cursor:pointer;color:#234438;font-family:inherit;font-size:12px;font-weight:700;">Editar</button>
+                            <button onClick="{{ t.onToggle }}" title="{{ t.toggleLabel }}" style="background:none;border:1px solid #E4E1D6;border-radius:6px;padding:6px 10px;cursor:pointer;color:#3a443d;font-family:inherit;font-size:12px;font-weight:700;">{{ t.toggleLabel }}</button>
+                          </div>
+                        </td>
+                      </tr>
+                    </sc-for>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ tableMgmtOpen }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ closeTableForm }}" style="position:fixed;inset:0;background:rgba(20,28,23,0.42);z-index:60;animation:fadeIn .15s ease;"></div>
+            <div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#FFFFFF;border-radius:12px;padding:26px;max-width:380px;width:94vw;z-index:61;animation:dropIn .18s ease;">
+              <div style="font-size:16px;font-weight:800;margin-bottom:18px;">{{ tableFormIsEditTitle }}</div>
+              <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:20px;">
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Número de mesa</label>
+                  <input type="text" value="{{ tableFormVals.id }}" onChange="{{ tableFormVals.onId }}" disabled="{{ tableFormVals.idDisabled }}" placeholder="M13" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;outline:none;"/>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Capacidad</label>
+                  <select value="{{ tableFormVals.cap }}" onChange="{{ tableFormVals.onCap }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;">
+                    <option value="2">2 comensales</option><option value="4">4 comensales</option><option value="6">6 comensales</option><option value="8">8 comensales</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Zona</label>
+                  <select value="{{ tableFormVals.zone }}" onChange="{{ tableFormVals.onZone }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;">
+                    <option value="Interior">Interior</option><option value="Terraza">Terraza</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;">
+                <button onClick="{{ closeTableForm }}" style="flex:1;background:#FFFFFF;border:1px solid #D8D4C7;border-radius:8px;padding:10px;font-family:inherit;font-size:13.5px;font-weight:700;color:#3a443d;cursor:pointer;">Cancelar</button>
+                <button onClick="{{ tableFormVals.onSubmit }}" style="flex:1;background:#234438;border:none;border-radius:8px;padding:10px;font-family:inherit;font-size:13.5px;font-weight:700;color:#FFFFFF;cursor:pointer;">{{ tableFormSubmitLabel }}</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ tableMgmtWarning }}" hint-placeholder-val="{{ false }}">
+            <div style="position:fixed;inset:0;background:rgba(20,28,23,0.42);z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .15s ease;">
+              <div style="background:#FFFFFF;border-radius:12px;padding:26px;max-width:400px;width:100%;animation:dropIn .18s ease;">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;color:oklch(0.5 0.14 25);">{{ icons.alertTriangle }}<div style="font-size:16px;font-weight:800;color:#202923;">Esto afecta a reservas existentes</div></div>
+                <div style="font-size:13.5px;color:#3a443d;margin-bottom:22px;line-height:1.5;">La mesa <strong>{{ tableMgmtWarningTable }}</strong> tiene <strong>{{ tableMgmtWarningCount }}</strong> reserva(s) próxima(s) asignada(s). Desactivarla no las cancela, pero deberás reasignarlas manualmente.</div>
+                <div style="display:flex;gap:10px;">
+                  <button onClick="{{ dismissWarning }}" style="flex:1;background:#FFFFFF;border:1px solid #D8D4C7;border-radius:8px;padding:10px;font-family:inherit;font-size:13.5px;font-weight:700;color:#3a443d;cursor:pointer;">Volver</button>
+                  <button onClick="{{ confirmDeactivate }}" style="flex:1;background:oklch(0.5 0.14 25);border:none;border-radius:8px;padding:10px;font-family:inherit;font-size:13.5px;font-weight:700;color:#FFFFFF;cursor:pointer;">Desactivar igualmente</button>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isHours }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;padding:18px 20px;margin-bottom:16px;">
+              <div style="font-size:14.5px;font-weight:800;margin-bottom:14px;">Turnos por día de la semana</div>
+              <div style="display:flex;flex-direction:column;gap:2px;">
+                <sc-for list="{{ hoursRows }}" as="h" hint-placeholder-count="7">
+                  <div style="display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid #EEEBE0;" class="mf-hours-row">
+                    <label style="display:flex;align-items:center;gap:9px;cursor:pointer;">
+                      <input type="checkbox" checked="{{ h.enabled }}" onChange="{{ h.onToggleDay }}" style="width:16px;height:16px;accent-color:#234438;"/>
+                      <span style="font-size:13.5px;font-weight:700;">{{ h.day }}</span>
+                    </label>
+                    <div style="display:flex;gap:18px;flex-wrap:wrap;opacity:{{ h.rowOpacity }};">
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <input type="checkbox" checked="{{ h.lunchEnabled }}" onChange="{{ h.onToggleLunch }}" disabled="{{ h.dayDisabled }}" style="width:15px;height:15px;accent-color:#234438;"/>
+                        <span style="font-size:12.5px;font-weight:600;color:#5c6760;width:48px;">Comida</span>
+                        <input type="time" value="{{ h.lunchOpen }}" onChange="{{ h.onLunchOpen }}" disabled="{{ h.dayDisabled }}" style="padding:6px 8px;border:1px solid #D8D4C7;border-radius:6px;font-family:inherit;font-size:12.5px;"/>
+                        <span style="color:#8a9188;font-size:12px;">a</span>
+                        <input type="time" value="{{ h.lunchClose }}" onChange="{{ h.onLunchClose }}" disabled="{{ h.dayDisabled }}" style="padding:6px 8px;border:1px solid #D8D4C7;border-radius:6px;font-family:inherit;font-size:12.5px;"/>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <input type="checkbox" checked="{{ h.dinnerEnabled }}" onChange="{{ h.onToggleDinner }}" disabled="{{ h.dayDisabled }}" style="width:15px;height:15px;accent-color:#234438;"/>
+                        <span style="font-size:12.5px;font-weight:600;color:#5c6760;width:40px;">Cena</span>
+                        <input type="time" value="{{ h.dinnerOpen }}" onChange="{{ h.onDinnerOpen }}" disabled="{{ h.dayDisabled }}" style="padding:6px 8px;border:1px solid #D8D4C7;border-radius:6px;font-family:inherit;font-size:12.5px;"/>
+                        <span style="color:#8a9188;font-size:12px;">a</span>
+                        <input type="time" value="{{ h.dinnerClose }}" onChange="{{ h.onDinnerClose }}" disabled="{{ h.dayDisabled }}" style="padding:6px 8px;border:1px solid #D8D4C7;border-radius:6px;font-family:inherit;font-size:12.5px;"/>
+                      </div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;" class="mf-hours-grid">
+              <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;padding:18px 20px;">
+                <div style="font-size:14.5px;font-weight:800;margin-bottom:14px;">Reservas</div>
+                <div style="margin-bottom:14px;">
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Duración estándar de la reserva</label>
+                  <select value="{{ reservationDuration }}" onChange="{{ onDurationChange }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;">
+                    <option value="60">60 minutos</option><option value="90">90 minutos</option><option value="120">120 minutos</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Intervalo entre horas de inicio</label>
+                  <select value="{{ bookingInterval }}" onChange="{{ onIntervalChange }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;">
+                    <option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">60 minutos</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;padding:18px 20px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                  <div style="font-size:14.5px;font-weight:800;">Cierres excepcionales</div>
+                  <button onClick="{{ openClosureForm }}" style="background:none;border:1px solid #D8D4C7;border-radius:7px;padding:6px 12px;font-family:inherit;font-size:12px;font-weight:700;color:#234438;cursor:pointer;">+ Añadir</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <sc-for list="{{ closureRows }}" as="c" hint-placeholder-count="2">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F6F5F0;border-radius:7px;padding:9px 11px;">
+                      <div>
+                        <div style="font-size:13px;font-weight:700;">{{ c.label }}</div>
+                        <div style="font-size:11.5px;color:#8a9188;">{{ c.date }}</div>
+                      </div>
+                      <button onClick="{{ c.onRemove }}" style="background:none;border:none;cursor:pointer;color:#8a9188;display:flex;">{{ icons.x }}</button>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+
+            <button onClick="{{ saveHours }}" style="background:#234438;border:none;border-radius:8px;padding:11px 22px;font-family:inherit;font-size:13.5px;font-weight:700;color:#FFFFFF;cursor:pointer;">Guardar horarios</button>
+          </sc-if>
+
+          <sc-if value="{{ hoursEditOpen }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ closeClosureForm }}" style="position:fixed;inset:0;background:rgba(20,28,23,0.42);z-index:60;animation:fadeIn .15s ease;"></div>
+            <div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#FFFFFF;border-radius:12px;padding:26px;max-width:360px;width:94vw;z-index:61;animation:dropIn .18s ease;">
+              <div style="font-size:16px;font-weight:800;margin-bottom:18px;">Nuevo cierre excepcional</div>
+              <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:20px;">
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Fecha</label>
+                  <input type="date" value="{{ closureForm.date }}" onChange="{{ onClosureDate }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;"/>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Motivo</label>
+                  <input type="text" value="{{ closureForm.label }}" onChange="{{ onClosureLabel }}" placeholder="Reforma, festivo, vacaciones..." style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;"/>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;">
+                <button onClick="{{ closeClosureForm }}" style="flex:1;background:#FFFFFF;border:1px solid #D8D4C7;border-radius:8px;padding:10px;font-family:inherit;font-size:13.5px;font-weight:700;color:#3a443d;cursor:pointer;">Cancelar</button>
+                <button onClick="{{ submitClosureForm }}" style="flex:1;background:#234438;border:none;border-radius:8px;padding:10px;font-family:inherit;font-size:13.5px;font-weight:700;color:#FFFFFF;cursor:pointer;">Añadir cierre</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:16px;max-width:640px;">
+              <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;padding:20px;">
+                <div style="font-size:14.5px;font-weight:800;margin-bottom:16px;">Datos del restaurante</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                  <div style="grid-column:1/-1;">
+                    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Nombre</label>
+                    <input type="text" value="{{ settings.rName }}" onChange="{{ settings.onRName }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;"/>
+                  </div>
+                  <div style="grid-column:1/-1;">
+                    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Dirección</label>
+                    <input type="text" value="{{ settings.rAddress }}" onChange="{{ settings.onRAddress }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;"/>
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Teléfono</label>
+                    <input type="text" value="{{ settings.rPhone }}" onChange="{{ settings.onRPhone }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;"/>
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Correo de contacto</label>
+                    <input type="text" value="{{ settings.rEmail }}" onChange="{{ settings.onREmail }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;"/>
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Aforo total</label>
+                    <input type="text" value="{{ settings.rCapacity }}" onChange="{{ settings.onRCapacity }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;"/>
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Tipo de cocina</label>
+                    <input type="text" value="{{ settings.rCuisine }}" onChange="{{ settings.onRCuisine }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;"/>
+                  </div>
+                </div>
+              </div>
+
+              <div style="background:#FFFFFF;border:1px solid #E4E1D6;border-radius:10px;padding:20px;">
+                <div style="font-size:14.5px;font-weight:800;margin-bottom:16px;">Perfil de usuario</div>
+                <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
+                  <div style="width:46px;height:46px;border-radius:50%;background:#A8B5A2;color:#234438;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;">EM</div>
+                  <div style="font-size:12.5px;color:#8a9188;">{{ settings.pRole }}</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                  <div>
+                    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Nombre</label>
+                    <input type="text" value="{{ settings.pName }}" onChange="{{ settings.onPName }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;"/>
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Correo electrónico</label>
+                    <input type="text" value="{{ settings.pEmail }}" onChange="{{ settings.onPEmail }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;"/>
+                  </div>
+                </div>
+              </div>
+
+              <button onClick="{{ settings.onSave }}" style="align-self:flex-start;background:#234438;border:none;border-radius:8px;padding:11px 22px;font-family:inherit;font-size:13.5px;font-weight:700;color:#FFFFFF;cursor:pointer;">Guardar cambios</button>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+
+    <sc-if value="{{ panelOpen }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closePanel }}" style="position:fixed;inset:0;background:rgba(20,28,23,0.42);z-index:60;animation:fadeIn .15s ease;"></div>
+      <div style="position:fixed;top:0;right:0;bottom:0;width:440px;max-width:94vw;background:#FFFFFF;z-index:61;box-shadow:-8px 0 30px rgba(20,28,23,0.14);display:flex;flex-direction:column;animation:slideIn .2s ease;">
+        <div style="padding:20px 22px;border-bottom:1px solid #EEEBE0;display:flex;align-items:center;gap:12px;">
+          <div style="flex:1;">
+            <div style="font-size:16.5px;font-weight:800;">{{ panelTitle }}</div>
+            <sc-if value="{{ panelSubtitle }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#8a9188;">{{ panelSubtitle }}</div></sc-if>
+          </div>
+          <button onClick="{{ closePanel }}" style="background:none;border:none;cursor:pointer;color:#5c6760;padding:4px;display:flex;">{{ icons.x }}</button>
+        </div>
+
+        <div style="flex:1;overflow-y:auto;padding:22px;">
+
+          <sc-if value="{{ panelIsDetail }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+              <span style="font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:20px;background:{{ detail.statusBg }};color:{{ detail.statusColor }};">{{ detail.statusLabel }}</span>
+              <span style="font-size:12.5px;color:#8a9188;">{{ detail.ref }}</span>
+              <sc-if value="{{ detail.isRecurring }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px;background:#EFEAE0;color:#6b5e3f;display:flex;align-items:center;gap:4px;">{{ icons.repeat }}Serie</span>
+              </sc-if>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:16px;margin-bottom:22px;">
+              <div style="display:flex;gap:12px;">
+                <div style="color:#234438;">{{ icons.user }}</div>
+                <div><div style="font-weight:700;font-size:14px;">{{ detail.name }}</div><div style="font-size:12.5px;color:#5c6760;">{{ detail.email }} &middot; {{ detail.phone }}</div></div>
+              </div>
+              <div style="display:flex;gap:12px;">
+                <div style="color:#234438;">{{ icons.calendar }}</div>
+                <div><div style="font-weight:700;font-size:14px;">{{ detail.date }}</div><div style="font-size:12.5px;color:#5c6760;">{{ detail.timeRange }}</div></div>
+              </div>
+              <div style="display:flex;gap:12px;">
+                <div style="color:#234438;">{{ icons.users }}</div>
+                <div><div style="font-weight:700;font-size:14px;">{{ detail.guests }} comensales</div><div style="font-size:12.5px;color:#5c6760;">Mesa {{ detail.table }} &middot; {{ detail.zone }}</div></div>
+              </div>
+              <sc-if value="{{ detail.notes }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;gap:12px;">
+                  <div style="color:#234438;">{{ icons.messageSquare }}</div>
+                  <div style="font-size:13px;color:#3a443d;">{{ detail.notes }}</div>
+                </div>
+              </sc-if>
+              <div style="display:flex;gap:12px;">
+                <div style="color:#234438;">{{ icons.globe }}</div>
+                <div><div style="font-size:13px;color:#3a443d;">Origen: {{ detail.origin }}</div><div style="font-size:12px;color:#8a9188;">Creada el {{ detail.createdAt }}</div></div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <sc-for list="{{ detail.actions }}" as="act" hint-placeholder-count="2">
+                <button onClick="{{ act.onClick }}" style="display:flex;align-items:center;justify-content:center;gap:8px;border:{{ act.border }};background:{{ act.bg }};color:{{ act.color }};border-radius:8px;padding:11px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;">{{ act.icon }}{{ act.label }}</button>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ panelIsForm }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div style="grid-column:1/-1;">
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Nombre del cliente</label>
+                  <input type="text" value="{{ form.name }}" onChange="{{ form.onName }}" placeholder="Nombre y apellidos" style="width:100%;padding:9px 11px;border:1px solid {{ form.nameBorder }};border-radius:8px;font-family:inherit;font-size:13.5px;outline:none;"/>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Correo electrónico</label>
+                  <input type="text" value="{{ form.email }}" onChange="{{ form.onEmail }}" placeholder="correo@ejemplo.es" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;outline:none;"/>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Teléfono</label>
+                  <input type="text" value="{{ form.phone }}" onChange="{{ form.onPhone }}" placeholder="600 000 000" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;outline:none;"/>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Comensales</label>
+                  <select value="{{ form.guests }}" onChange="{{ form.onGuests }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;">
+                    <sc-for list="{{ guestOptions }}" as="g" hint-placeholder-count="6"><option value="{{ g }}">{{ g }}</option></sc-for>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Fecha</label>
+                  <input type="date" value="{{ form.date }}" onChange="{{ form.onDate }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;"/>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Hora disponible</label>
+                  <select value="{{ form.time }}" onChange="{{ form.onTime }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;">
+                    <sc-for list="{{ form.timeOptions }}" as="t" hint-placeholder-count="6"><option value="{{ t }}">{{ t }}</option></sc-for>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Estado</label>
+                  <select value="{{ form.status }}" onChange="{{ form.onStatus }}" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;">
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="Confirmada">Confirmada</option>
+                    <option value="En curso">En curso</option>
+                    <option value="Completada">Completada</option>
+                    <option value="Cancelada">Cancelada</option>
+                    <option value="No asistió">No asistió</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="background:#F6F5F0;border:1px solid #E4E1D6;border-radius:9px;padding:12px 14px;">
+                <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#234438;margin-bottom:8px;">{{ icons.armchair }}Mesa asignada</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <div style="font-size:13.5px;font-weight:700;">{{ form.tableAssignedLabel }}</div>
+                  <select value="{{ form.table }}" onChange="{{ form.onTable }}" style="background:#FFFFFF;padding:7px 9px;border:1px solid #D8D4C7;border-radius:7px;font-family:inherit;font-size:12.5px;">
+                    <sc-for list="{{ form.tableOptions }}" as="t" hint-placeholder-count="4"><option value="{{ t }}">{{ t }}</option></sc-for>
+                  </select>
+                </div>
+                <div style="font-size:11.5px;color:#8a9188;margin-top:6px;">Se asigna automáticamente la mesa más pequeña disponible para el grupo. Puedes cambiarla por otra compatible.</div>
+                <sc-if value="{{ form.noAvailability }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;gap:8px;align-items:flex-start;background:oklch(0.95 0.03 25);border:1px solid oklch(0.75 0.09 25);color:oklch(0.32 0.12 25);border-radius:8px;padding:9px 11px;font-size:12.5px;margin-top:10px;">
+                    {{ icons.alertCircle }}<span>Sin disponibilidad para esta mesa en la fecha y hora elegidas. Elige otra mesa, fecha u hora.</span>
+                  </div>
+                </sc-if>
+              </div>
+
+              <div>
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#3a443d;">Observaciones</label>
+                <textarea value="{{ form.notes }}" onChange="{{ form.onNotes }}" placeholder="Alergias, celebraciones, preferencias..." rows="2" style="width:100%;padding:9px 11px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:13.5px;resize:vertical;"></textarea>
+              </div>
+
+              <div style="border-top:1px solid #EEEBE0;padding-top:14px;">
+                <label style="display:flex;align-items:center;gap:9px;cursor:pointer;">
+                  <input type="checkbox" checked="{{ form.recurring }}" onChange="{{ form.onRecurringToggle }}" style="width:17px;height:17px;accent-color:#234438;"/>
+                  <span style="font-size:13.5px;font-weight:700;">Reserva recurrente (semanal)</span>
+                </label>
+
+                <sc-if value="{{ form.recurring }}" hint-placeholder-val="{{ false }}">
+                  <div style="margin-top:12px;padding:14px;background:#F6F5F0;border:1px solid #E4E1D6;border-radius:9px;">
+                    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#3a443d;">Número de repeticiones (máx. 8)</label>
+                    <select value="{{ form.occurrences }}" onChange="{{ form.onOccurrences }}" style="width:100%;padding:8px 10px;border:1px solid #D8D4C7;border-radius:7px;font-family:inherit;font-size:13px;margin-bottom:12px;">
+                      <sc-for list="{{ occurrenceOptions }}" as="o" hint-placeholder-count="8"><option value="{{ o }}">{{ o }} semanas</option></sc-for>
+                    </select>
+                    <div style="font-size:11.5px;font-weight:700;color:#5c6760;margin-bottom:6px;">Fechas generadas</div>
+                    <div style="display:flex;flex-direction:column;gap:5px;max-height:160px;overflow-y:auto;">
+                      <sc-for list="{{ form.recurrenceDates }}" as="rd" hint-placeholder-count="4">
+                        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px;padding:6px 9px;border-radius:6px;background:{{ rd.bg }};">
+                          <span style="color:#3a443d;">{{ rd.label }}</span>
+                          <span style="font-weight:700;color:{{ rd.statusColor }};display:flex;align-items:center;gap:5px;">{{ rd.icon }}{{ rd.statusText }}</span>
+                        </div>
+                      </sc-for>
+                    </div>
+                    <sc-if value="{{ form.recurrenceConflict }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;gap:8px;align-items:flex-start;background:oklch(0.95 0.03 25);border:1px solid oklch(0.75 0.09 25);color:oklch(0.32 0.12 25);border-radius:8px;padding:9px 11px;font-size:12.5px;margin-top:10px;">
+                        {{ icons.alertCircle }}<span>Hay conflicto en una o más fechas. No se confirmará ninguna reserva de la serie hasta resolverlo.</span>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
+
+              <div style="background:#F6F5F0;border:1px solid #E4E1D6;border-radius:9px;padding:12px 14px;font-size:12.5px;color:#3a443d;line-height:1.6;">
+                <strong>Resumen:</strong> {{ form.summary }}
+              </div>
+            </div>
+          </sc-if>
+        </div>
+
+        <sc-if value="{{ panelIsForm }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:16px 22px;border-top:1px solid #EEEBE0;display:flex;gap:10px;">
+            <button onClick="{{ closePanel }}" style="flex:1;background:#FFFFFF;border:1px solid #D8D4C7;border-radius:8px;padding:11px;font-family:inherit;font-size:13.5px;font-weight:700;color:#3a443d;cursor:pointer;">Cancelar</button>
+            <button onClick="{{ form.onSubmit }}" disabled="{{ form.submitDisabled }}" style="flex:1.4;background:{{ form.submitBg }};border:none;border-radius:8px;padding:11px;font-family:inherit;font-size:13.5px;font-weight:700;color:#FFFFFF;cursor:{{ form.submitCursor }};">{{ form.submitLabel }}</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+      <div style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#234438;color:#FFFFFF;padding:13px 20px;border-radius:9px;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:10px;z-index:80;box-shadow:0 6px 20px rgba(20,28,23,0.25);animation:dropIn .2s ease;">
+        {{ icons.checkCircle }}{{ toast }}
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ cancelConfirmOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="position:fixed;inset:0;background:rgba(20,28,23,0.42);z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .15s ease;">
+        <div style="background:#FFFFFF;border-radius:12px;padding:26px;max-width:380px;width:100%;animation:dropIn .18s ease;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;color:oklch(0.5 0.14 25);">{{ icons.alertTriangle }}<div style="font-size:16px;font-weight:800;color:#202923;">Cancelar reserva</div></div>
+          <div style="font-size:13.5px;color:#3a443d;margin-bottom:22px;line-height:1.5;">¿Seguro que deseas cancelar la reserva de <strong>{{ cancelTarget }}</strong>? Esta acción no se puede deshacer.</div>
+          <div style="display:flex;gap:10px;">
+            <button onClick="{{ closeCancelConfirm }}" style="flex:1;background:#FFFFFF;border:1px solid #D8D4C7;border-radius:8px;padding:10px;font-family:inherit;font-size:13.5px;font-weight:700;color:#3a443d;cursor:pointer;">Volver</button>
+            <button onClick="{{ confirmCancel }}" style="flex:1;background:oklch(0.5 0.14 25);border:none;border-radius:8px;padding:10px;font-family:inherit;font-size:13.5px;font-weight:700;color:#FFFFFF;cursor:pointer;">Sí, cancelar</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isPortal }}" hint-placeholder-val="{{ false }}">
+    <div style="min-height:100vh;background:#FBFAF5;display:flex;flex-direction:column;">
+      <div style="border-bottom:1px solid #E7E2D4;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;letter-spacing:0.01em;color:#1C2B23;">Casa Oliva</div>
+        <a href="#" onClick="{{ onExit }}" style="font-size:11.5px;font-weight:600;color:#8a9188;text-decoration:none;">Panel privado ↩</a>
+      </div>
+
+      <div style="flex:1;display:flex;justify-content:center;padding:28px 18px 60px 18px;">
+        <div style="width:100%;max-width:480px;">
+
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:28px;">
+            <sc-for list="{{ portal.steps }}" as="st" hint-placeholder-count="3">
+              <div style="display:flex;align-items:center;gap:8px;flex:1;">
+                <div style="width:26px;height:26px;border-radius:50%;background:{{ st.bg }};border:1.5px solid #234438;color:{{ st.color }};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">{{ st.num }}</div>
+                <div style="font-size:11.5px;font-weight:700;color:{{ st.textColor }};white-space:nowrap;">{{ st.label }}</div>
+                <sc-if value="{{ st.showLine }}" hint-placeholder-val="{{ true }}"><div style="height:1px;background:#E7E2D4;flex:1;"></div></sc-if>
+              </div>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ portal.isStep1 }}" hint-placeholder-val="{{ true }}">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;color:#1C2B23;margin-bottom:6px;">Reserva tu mesa</div>
+            <div style="font-size:14px;color:#6b6457;margin-bottom:26px;line-height:1.5;">Cocina mediterránea contemporánea. Elige fecha, comensales y horario.</div>
+
+            <div style="background:#FFFFFF;border:1px solid #E7E2D4;border-radius:12px;padding:22px;margin-bottom:18px;">
+              <div style="display:flex;flex-direction:column;gap:18px;">
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:7px;color:#4a4336;letter-spacing:0.02em;text-transform:uppercase;">Fecha</label>
+                  <input type="date" value="{{ portal.date }}" onChange="{{ portal.onDate }}" style="width:100%;padding:11px 12px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:15px;"/>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:700;margin-bottom:7px;color:#4a4336;letter-spacing:0.02em;text-transform:uppercase;">Comensales</label>
+                  <div style="display:flex;align-items:center;justify-content:space-between;border:1px solid #D8D4C7;border-radius:8px;padding:5px;">
+                    <button onClick="{{ portal.onGuestsMinus }}" style="width:38px;height:38px;border-radius:50%;border:1px solid #D8D4C7;background:#FFFFFF;font-size:18px;font-weight:700;cursor:pointer;color:#234438;flex-shrink:0;">−</button>
+                    <div style="font-size:16px;font-weight:700;text-align:center;flex:1;">{{ portal.guests }} {{ portal.guestsWord }}</div>
+                    <button onClick="{{ portal.onGuestsPlus }}" style="width:38px;height:38px;border-radius:50%;border:1px solid #D8D4C7;background:#FFFFFF;font-size:18px;font-weight:700;cursor:pointer;color:#234438;flex-shrink:0;">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <sc-if value="{{ portal.conflict }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;gap:9px;align-items:flex-start;background:oklch(0.95 0.03 25);border:1px solid oklch(0.75 0.09 25);color:oklch(0.32 0.12 25);border-radius:9px;padding:12px 14px;font-size:13.5px;margin-bottom:18px;">
+                {{ icons.alertCircle }}<span>Justo acaban de reservar esa hora. Elige otro horario disponible, por favor.</span>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ portal.dayFull }}" hint-placeholder-val="{{ false }}">
+              <div style="text-align:center;padding:30px 16px;background:#FFFFFF;border:1px solid #E7E2D4;border-radius:12px;color:#6b6457;">
+                <div style="font-size:14.5px;font-weight:700;color:#1C2B23;margin-bottom:6px;">Sin disponibilidad este día</div>
+                <div style="font-size:13.5px;">Elige otra fecha para ver horarios disponibles.</div>
+              </div>
+            </sc-if>
+
+            <div style="display:{{ portal.slotsDisplay }};flex-direction:column;gap:20px;">
+              <div>
+                <div style="font-size:12px;font-weight:700;letter-spacing:0.02em;text-transform:uppercase;color:#4a4336;margin-bottom:10px;">Comida</div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;">
+                  <sc-for list="{{ portal.lunchSlots }}" as="sl" hint-placeholder-count="6">
+                    <button onClick="{{ sl.onClick }}" disabled="{{ sl.full }}" style="padding:11px 6px;border-radius:8px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:{{ sl.cursor }};border:{{ sl.border }};background:{{ sl.bg }};color:{{ sl.color }};">{{ sl.display }}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:700;letter-spacing:0.02em;text-transform:uppercase;color:#4a4336;margin-bottom:10px;">Cena</div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;">
+                  <sc-for list="{{ portal.dinnerSlots }}" as="sl" hint-placeholder-count="6">
+                    <button onClick="{{ sl.onClick }}" disabled="{{ sl.full }}" style="padding:11px 6px;border-radius:8px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:{{ sl.cursor }};border:{{ sl.border }};background:{{ sl.bg }};color:{{ sl.color }};">{{ sl.display }}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+
+            <button onClick="{{ portal.onContinue }}" disabled="{{ portal.continueDisabled }}" style="width:100%;margin-top:26px;background:{{ portal.continueBg }};color:#FFFFFF;border:none;border-radius:9px;padding:14px;font-family:inherit;font-size:15px;font-weight:700;cursor:{{ portal.continueCursor }};">Continuar</button>
+          </sc-if>
+
+          <sc-if value="{{ portal.isStep2 }}" hint-placeholder-val="{{ false }}">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;color:#1C2B23;margin-bottom:6px;">Tus datos</div>
+            <div style="font-size:14px;color:#6b6457;margin-bottom:22px;">Solo necesitamos lo esencial para confirmar tu mesa.</div>
+
+            <div style="background:#FFFFFF;border:1px solid #E7E2D4;border-radius:12px;padding:16px 18px;margin-bottom:22px;display:flex;flex-direction:column;gap:4px;">
+              <div style="font-size:13.5px;font-weight:700;color:#1C2B23;">{{ portal.summaryDate }}</div>
+              <div style="font-size:13px;color:#6b6457;">{{ portal.summaryTime }} &middot; {{ portal.summaryGuests }} comensales</div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:16px;margin-bottom:24px;">
+              <div>
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:7px;color:#4a4336;letter-spacing:0.02em;text-transform:uppercase;">Nombre completo</label>
+                <input type="text" value="{{ portal.name }}" onChange="{{ portal.onName }}" placeholder="Nombre y apellidos" style="width:100%;padding:11px 12px;border:1px solid {{ portal.nameBorder }};border-radius:8px;font-family:inherit;font-size:14.5px;"/>
+                <sc-if value="{{ portal.nameError }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:oklch(0.5 0.14 25);margin-top:5px;">{{ portal.nameError }}</div></sc-if>
+              </div>
+              <div>
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:7px;color:#4a4336;letter-spacing:0.02em;text-transform:uppercase;">Correo electrónico</label>
+                <input type="text" value="{{ portal.email }}" onChange="{{ portal.onEmail }}" placeholder="correo@ejemplo.es" style="width:100%;padding:11px 12px;border:1px solid {{ portal.emailBorder }};border-radius:8px;font-family:inherit;font-size:14.5px;"/>
+                <sc-if value="{{ portal.emailError }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:oklch(0.5 0.14 25);margin-top:5px;">{{ portal.emailError }}</div></sc-if>
+              </div>
+              <div>
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:7px;color:#4a4336;letter-spacing:0.02em;text-transform:uppercase;">Teléfono</label>
+                <input type="text" value="{{ portal.phone }}" onChange="{{ portal.onPhone }}" placeholder="600 000 000" style="width:100%;padding:11px 12px;border:1px solid {{ portal.phoneBorder }};border-radius:8px;font-family:inherit;font-size:14.5px;"/>
+                <sc-if value="{{ portal.phoneError }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:oklch(0.5 0.14 25);margin-top:5px;">{{ portal.phoneError }}</div></sc-if>
+              </div>
+              <div>
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:7px;color:#4a4336;letter-spacing:0.02em;text-transform:uppercase;">Observaciones (opcional)</label>
+                <textarea value="{{ portal.notes }}" onChange="{{ portal.onNotes }}" placeholder="Alergias, celebraciones..." rows="2" style="width:100%;padding:11px 12px;border:1px solid #D8D4C7;border-radius:8px;font-family:inherit;font-size:14.5px;resize:vertical;"></textarea>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;">
+              <button onClick="{{ portal.onBack1 }}" style="flex:1;background:#FFFFFF;border:1px solid #D8D4C7;border-radius:9px;padding:13px;font-family:inherit;font-size:14px;font-weight:700;color:#4a4336;cursor:pointer;">Atrás</button>
+              <button onClick="{{ portal.onSubmit }}" style="flex:1.6;background:#234438;color:#FFFFFF;border:none;border-radius:9px;padding:13px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;">Confirmar reserva</button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ portal.isStep3 }}" hint-placeholder-val="{{ false }}">
+            <div style="text-align:center;background:#FFFFFF;border:1px solid #E7E2D4;border-radius:14px;padding:40px 28px;">
+              <div style="color:#234438;display:flex;justify-content:center;margin-bottom:16px;">{{ icons.checkCircleLg }}</div>
+              <div style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:#1C2B23;margin-bottom:6px;">Reserva confirmada</div>
+              <div style="font-size:13.5px;color:#6b6457;margin-bottom:24px;">Referencia {{ portal.ref }}</div>
+              <div style="text-align:left;background:#FBFAF5;border-radius:10px;padding:16px 18px;margin-bottom:22px;display:flex;flex-direction:column;gap:6px;">
+                <div style="font-size:14px;font-weight:700;color:#1C2B23;">{{ portal.summaryDate }}</div>
+                <div style="font-size:13.5px;color:#4a4336;">{{ portal.summaryTime }} &middot; {{ portal.summaryGuests }} comensales</div>
+                <div style="font-size:12.5px;color:#8a9188;margin-top:6px;">Calle Mayor 14, Madrid &middot; 910 000 000</div>
+              </div>
+              <div style="font-size:12.5px;color:#8a9188;margin-bottom:22px;line-height:1.6;">Te hemos enviado la confirmación por correo. Si necesitas modificar o cancelar tu reserva, contáctanos indicando tu referencia.</div>
+              <button onClick="{{ portal.onRestart }}" style="width:100%;background:#234438;color:#FFFFFF;border:none;border-radius:9px;padding:13px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;">Hacer otra reserva</button>
+            </div>
+          </sc-if>
+
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+function I(name){
+  const P = React.createElement;
+  const paths = {
+    alertCircle: [P('circle',{key:1,cx:12,cy:12,r:10}), P('line',{key:2,x1:12,y1:8,x2:12,y2:12}), P('line',{key:3,x1:12,y1:16,x2:12.01,y2:16})],
+    alertTriangle: [P('path',{key:1,d:'M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z'}), P('line',{key:2,x1:12,y1:9,x2:12,y2:13}), P('line',{key:3,x1:12,y1:17,x2:12.01,y2:17})],
+    chevronLeft: [P('polyline',{key:1,points:'15 18 9 12 15 6'})],
+    chevronRight: [P('polyline',{key:1,points:'9 18 15 12 9 6'})],
+    plus: [P('line',{key:1,x1:12,y1:5,x2:12,y2:19}), P('line',{key:2,x1:5,y1:12,x2:19,y2:12})],
+    x: [P('line',{key:1,x1:18,y1:6,x2:6,y2:18}), P('line',{key:2,x1:6,y1:6,x2:18,y2:18})],
+    menu: [P('line',{key:1,x1:3,y1:6,x2:21,y2:6}), P('line',{key:2,x1:3,y1:12,x2:21,y2:12}), P('line',{key:3,x1:3,y1:18,x2:21,y2:18})],
+    layoutGrid: [P('rect',{key:1,x:3,y:3,width:7,height:7,rx:1}), P('rect',{key:2,x:14,y:3,width:7,height:7,rx:1}), P('rect',{key:3,x:14,y:14,width:7,height:7,rx:1}), P('rect',{key:4,x:3,y:14,width:7,height:7,rx:1})],
+    users: [P('path',{key:1,d:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2'}), P('circle',{key:2,cx:9,cy:7,r:4}), P('path',{key:3,d:'M23 21v-2a4 4 0 0 0-3-3.87'}), P('path',{key:4,d:'M16 3.13a4 4 0 0 1 0 7.75'})],
+    user: [P('path',{key:1,d:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'}), P('circle',{key:2,cx:12,cy:7,r:4})],
+    calendar: [P('rect',{key:1,x:3,y:4,width:18,height:18,rx:2}), P('line',{key:2,x1:16,y1:2,x2:16,y2:6}), P('line',{key:3,x1:8,y1:2,x2:8,y2:6}), P('line',{key:4,x1:3,y1:10,x2:21,y2:10})],
+    messageSquare: [P('path',{key:1,d:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'})],
+    globe: [P('circle',{key:1,cx:12,cy:12,r:10}), P('line',{key:2,x1:2,y1:12,x2:22,y2:12}), P('path',{key:3,d:'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'})],
+    repeat: [P('path',{key:1,d:'m17 2 4 4-4 4'}), P('path',{key:2,d:'M3 11v-1a4 4 0 0 1 4-4h14'}), P('path',{key:3,d:'m7 22-4-4 4-4'}), P('path',{key:4,d:'M21 13v1a4 4 0 0 1-4 4H3'})],
+    armchair: [P('path',{key:1,d:'M5 9V6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3'}), P('path',{key:2,d:'M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z'}), P('path',{key:3,d:'M5 18v2'}), P('path',{key:4,d:'M19 18v2'})],
+    search: [P('circle',{key:1,cx:11,cy:11,r:8}), P('line',{key:2,x1:21,y1:21,x2:16.65,y2:16.65})],
+    searchX: [P('circle',{key:1,cx:11,cy:11,r:8}), P('line',{key:2,x1:21,y1:21,x2:16.65,y2:16.65}), P('line',{key:3,x1:8,y1:8,x2:14,y2:14}), P('line',{key:4,x1:14,y1:8,x2:8,y2:14})],
+    eye: [P('path',{key:1,d:'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z'}), P('circle',{key:2,cx:12,cy:12,r:3})],
+    edit: [P('path',{key:1,d:'M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7'}), P('path',{key:2,d:'M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z'})],
+    checkCircle: [P('path',{key:1,d:'M22 11.08V12a10 10 0 1 1-5.93-9.14'}), P('polyline',{key:2,points:'22 4 12 14.01 9 11.01'})],
+    logOut: [P('path',{key:1,d:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'}), P('polyline',{key:2,points:'16 17 21 12 16 7'}), P('line',{key:3,x1:21,y1:12,x2:9,y2:12})],
+    dashboard: [P('rect',{key:1,x:3,y:3,width:7,height:9,rx:1}), P('rect',{key:2,x:14,y:3,width:7,height:5,rx:1}), P('rect',{key:3,x:14,y:12,width:7,height:9,rx:1}), P('rect',{key:4,x:3,y:16,width:7,height:5,rx:1})],
+    settings: [P('circle',{key:1,cx:12,cy:12,r:3}), P('path',{key:2,d:'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'})],
+    table: [P('path',{key:1,d:'M3 3h18v4H3z'}), P('path',{key:2,d:'M5 7v14'}), P('path',{key:3,d:'M19 7v14'})],
+    clock: [P('circle',{key:1,cx:12,cy:12,r:10}), P('polyline',{key:2,points:'12 6 12 12 16 14'})],
+    listChecks: [P('line',{key:1,x1:10,y1:6,x2:21,y2:6}), P('line',{key:2,x1:10,y1:12,x2:21,y2:12}), P('line',{key:3,x1:10,y1:18,x2:21,y2:18}), P('polyline',{key:4,points:'3 6 4 7 6 5'}), P('polyline',{key:5,points:'3 12 4 13 6 11'}), P('polyline',{key:6,points:'3 18 4 19 6 17'})],
+    sun: [P('circle',{key:1,cx:12,cy:12,r:5}), P('line',{key:2,x1:12,y1:1,x2:12,y2:3}), P('line',{key:3,x1:12,y1:21,x2:12,y2:23}), P('line',{key:4,x1:4.22,y1:4.22,x2:5.64,y2:5.64}), P('line',{key:5,x1:18.36,y1:18.36,x2:19.78,y2:19.78}), P('line',{key:6,x1:1,y1:12,x2:3,y2:12}), P('line',{key:7,x1:21,y1:12,x2:23,y2:12}), P('line',{key:8,x1:4.22,y1:19.78,x2:5.64,y2:18.36}), P('line',{key:9,x1:18.36,y1:5.64,x2:19.78,y2:4.22})],
+    moon: [P('path',{key:1,d:'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'})],
+    eyeOff: [P('path',{key:1,d:'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24'}), P('line',{key:2,x1:1,y1:1,x2:23,y2:23})],
+  };
+  return React.createElement('svg', {width:18, height:18, viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', strokeWidth:2, strokeLinecap:'round', strokeLinejoin:'round', style:{flexShrink:0}}, paths[name]);
+}
+
+const TODAY = new Date(2026, 10, 25);
+const DOW = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function fmtDate(d){ return `${DOW[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`; }
+function isoDate(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function addDays(d,n){ const r=new Date(d); r.setDate(r.getDate()+n); return r; }
+
+const TABLES = [
+  {id:'M01',cap:2,zone:'Interior'},{id:'M02',cap:2,zone:'Interior'},{id:'M03',cap:4,zone:'Interior'},
+  {id:'M04',cap:4,zone:'Interior'},{id:'M05',cap:4,zone:'Interior'},{id:'M06',cap:6,zone:'Interior'},
+  {id:'M07',cap:6,zone:'Interior'},{id:'M08',cap:4,zone:'Interior'},{id:'M09',cap:2,zone:'Terraza'},
+  {id:'M10',cap:2,zone:'Terraza'},{id:'M11',cap:4,zone:'Terraza'},{id:'M12',cap:4,zone:'Terraza'}
+];
+const DURATION_MIN = 90;
+function timeToMin(t){ const [h,m]=t.split(':').map(Number); return h*60+m; }
+function minToTime(m){ m=((m%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); }
+function slotEndLabel(t){ return minToTime(timeToMin(t)+DURATION_MIN); }
+function overlapsSlot(resTime, slotTime){ const rs=timeToMin(resTime), re=rs+DURATION_MIN, ss=timeToMin(slotTime); return ss>=rs && ss<re; }
+function rangesOverlap(aStart,aEnd,bStart,bEnd){ return aStart<bEnd && bStart<aEnd; }
+function chairSlots(cap){
+  const sets = {
+    2: [{t:'-13px',l:'50%',x:-50,y:0},{b:'-13px',l:'50%',x:-50,y:0}],
+    4: [{t:'-13px',l:'50%',x:-50,y:0},{b:'-13px',l:'50%',x:-50,y:0},{t:'50%',l:'-13px',x:0,y:-50},{t:'50%',r:'-13px',x:0,y:-50}],
+    6: [{t:'-13px',l:'26%',x:-50,y:0},{t:'-13px',l:'74%',x:-50,y:0},{b:'-13px',l:'26%',x:-50,y:0},{b:'-13px',l:'74%',x:-50,y:0},{t:'50%',l:'-13px',x:0,y:-50},{t:'50%',r:'-13px',x:0,y:-50}],
+  };
+  return (sets[cap]||sets[4]).map(c=>{
+    let pos = '';
+    if (c.t!==undefined) pos+=`top:${c.t};`; if (c.b!==undefined) pos+=`bottom:${c.b};`;
+    if (c.l!==undefined) pos+=`left:${c.l};`; if (c.r!==undefined) pos+=`right:${c.r};`;
+    return {style:`position:absolute;${pos}transform:translate(${c.x}%,${c.y}%);width:13px;height:13px;border-radius:3px;`};
+  });
+}
+const FLOOR_STATUS_STYLE = {
+  'Disponible': {bg:'#FFFFFF', border:'#2f6b4f', text:'#1f4a35', dot:'#2f6b4f'},
+  'Reservada': {bg:'oklch(0.96 0.04 75)', border:'oklch(0.62 0.13 75)', text:'oklch(0.4 0.1 75)', dot:'oklch(0.62 0.13 75)'},
+  'Ocupada': {bg:'oklch(0.93 0.05 230)', border:'oklch(0.5 0.12 230)', text:'oklch(0.36 0.1 230)', dot:'oklch(0.5 0.12 230)'},
+  'Desactivada': {bg:'#EEEBE0', border:'#C9C4B4', text:'#8a9188', dot:'#C9C4B4'},
+};
+const WEEKDAYS_FULL = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+
+const STATUS_COLORS = {
+  'Pendiente': {bg:'oklch(0.94 0.05 85)', color:'oklch(0.42 0.1 75)'},
+  'Confirmada': {bg:'oklch(0.93 0.05 155)', color:'oklch(0.38 0.08 155)'},
+  'En curso': {bg:'oklch(0.92 0.06 230)', color:'oklch(0.42 0.1 230)'},
+  'Completada': {bg:'#EEEBE0', color:'#5c6760'},
+  'Cancelada': {bg:'oklch(0.94 0.03 25)', color:'oklch(0.45 0.1 25)'},
+  'No asistió': {bg:'oklch(0.94 0.02 25)', color:'#8a9188'},
+};
+
+function seedReservations(){
+  const names = ['Marta Rodríguez','Javier Soto','Lucía Fernández','Pablo Iglesias','Carmen Díaz','Andrés Molina','Inés Castro','Raúl Jiménez','Sofía Navarro','Diego Ortega','Beatriz Vega','Hugo Santos','Alba Romero','Óscar Prieto','Nuria Delgado'];
+  const emails = n => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'.') + '@correo.es';
+  const times = ['13:00','13:30','14:00','14:30','15:00','15:30','20:00','20:30','21:00','21:30','22:00'];
+  const statuses = ['Pendiente','Confirmada','En curso','Completada','Cancelada','No asistió'];
+  const origins = ['Online','Manual'];
+  let out = [];
+  let refN = 1042;
+  for (let dOff=-1; dOff<=5; dOff++){
+    const date = addDays(TODAY, dOff);
+    const iso = isoDate(date);
+    const n = 6 + (dOff % 3 === 0 ? 2 : 0);
+    for (let i=0;i<n;i++){
+      const name = names[(dOff*7+i*3+5+names.length*3) % names.length];
+      const guests = [2,2,2,3,4,4,4,6][(dOff+i+80)%8];
+      const compat = TABLES.filter(t=>t.cap>=guests);
+      const table = compat[Math.min((dOff+i+80)%3, compat.length-1)];
+      let status = dOff < 0 ? statuses[[2,3,3,4,5][(dOff+i+80)%5]] : statuses[[0,1,1,1][(dOff+i+80)%4]];
+      if (dOff === 0) status = ['En curso','Confirmada','Pendiente','Completada'][i%4];
+      out.push({
+        ref: 'RES-'+(refN++), name, email: emails(name), phone: '6'+(10000000+ (i*137+dOff*91+900000)%89999999),
+        date: iso, dateLabel: fmtDate(date), time: times[(dOff*3+i*2+30)%times.length], guests,
+        table: table.id, zone: table.zone, status, origin: origins[(dOff+i)%4===0?1:0],
+        notes: i%4===0 ? 'Celebración de cumpleaños, mesa junto a ventana si es posible.' : '',
+        createdAt: fmtDate(addDays(date,-3)) + ' · 10:1'+(i%6)+'h',
+        isRecurring: i%7===0, recurGroup: i%7===0 ? 'SER-'+Math.floor(refN/7) : null,
+      });
+    }
+  }
+  return out;
+}
+
+class Component extends DCLogic {
+  state = {
+    screen: 'login',
+    loginUser: '', loginPass: '', loginPassVisible: false, loginError: false,
+    sidebarOpen: false,
+    selectedDate: isoDate(TODAY), selectedHour: '20:30',
+    calendarView: 'Semana', filterZone: 'Todas', filterTable: 'Todas', filterStatus: 'Todos', filterService: 'Todos',
+    searchQuery: '', filterDate: '', page: 1,
+    panelMode: null,
+    activeReservation: null,
+    form: null,
+    toast: '', cancelConfirmOpen: false, cancelTargetRef: null,
+    reservations: seedReservations(),
+    tables: TABLES.map(t=>Object.assign({},t,{active:true})),
+    floorZoneFilter: 'Todas', selectedFloorTable: null,
+    tableMgmtOpen: null, tableMgmtEditing: null, tableMgmtForm: null, tableMgmtWarning: null,
+    hoursConfig: WEEKDAYS_FULL.map((d,i)=>({
+      day:d, enabled: i!==0,
+      lunch:{enabled:true, open:'13:00', close:'16:00'},
+      dinner:{enabled: i!==6, open:'20:00', close:'23:30'},
+    })),
+    reservationDuration: 90, bookingInterval: 30,
+    closures: [
+      {id:1, date:'2026-12-25', label:'Navidad'},
+      {id:2, date:'2026-12-31', label:'Fin de año (cierre tarde)'},
+    ],
+    hoursEditOpen: null, closureForm: null,
+    settingsRestaurant: {name:'Casa Oliva', address:'Calle Mayor 14, Madrid', phone:'910 000 000', email:'reservas@casaoliva.es', capacity:'40 comensales', cuisine:'Mediterránea contemporánea'},
+    settingsProfile: {name:'Elena Marín', email:'elena.marin@casaoliva.es', role:'Encargada de sala'},
+    settingsSavedToast: false,
+    portalStep: 1, portalDate: isoDate(addDays(TODAY,1)), portalGuests: 2, portalTime: null,
+    portalForm: {name:'', email:'', phone:'', notes:''}, portalErrors: {}, portalConflict: false, portalRef: null,
+  };
+
+  showToast(msg){
+    this.setState({toast: msg});
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(()=> this.setState({toast:''}), 2600);
+  }
+
+  onLoginSubmit = () => {
+    if (this.state.loginPass && this.state.loginPass !== '1234') {
+      this.setState({loginError:true}); return;
+    }
+    this.setState({screen:'dashboard', loginError:false});
+  };
+  onLogout = () => this.setState({screen:'login', loginUser:'', loginPass:''});
+
+  goTo(screen){ this.setState({screen, sidebarOpen:false}); }
+
+  emptyForm(overrides){
+    return Object.assign({
+      name:'', email:'', phone:'', guests:2, date: this.state.selectedDate, time:'20:00',
+      status:'Pendiente', table:'', notes:'', recurring:false, occurrences:4, conflict:false,
+      recurrenceConflict:false, recurrenceDates:[],
+    }, overrides||{});
+  }
+
+  availableTimesFor(){ return ['13:00','13:30','14:00','14:30','15:00','15:30','20:00','20:30','21:00','21:30','22:00','22:30']; }
+
+  autoAssignTable(guests){
+    const sorted = [...this.state.tables].filter(t=>t.active).sort((a,b)=>a.cap-b.cap);
+    const fit = sorted.find(t=>t.cap>=guests);
+    return fit ? fit.id : (sorted[sorted.length-1]||TABLES[TABLES.length-1]).id;
+  }
+
+  // ---- Floor plan ----
+  selectFloorTable = (id) => this.setState({selectedFloorTable: id});
+  tableStatusAt(tableObj, date, hour){
+    if (!tableObj.active) return 'Desactivada';
+    const resAtTable = this.state.reservations.filter(r=>r.table===tableObj.id && r.date===date && r.status!=='Cancelada' && r.status!=='No asistió');
+    if (resAtTable.some(r=>r.status==='En curso')) return 'Ocupada';
+    if (resAtTable.some(r=>overlapsSlot(r.time, hour) && (r.status==='Pendiente'||r.status==='Confirmada'))) return 'Reservada';
+    return 'Disponible';
+  }
+  openNewReservationForTable = (tableId) => {
+    const f = this.emptyForm({table: tableId, date: this.state.selectedDate, time: this.state.selectedHour});
+    this.setState({panelMode:'create', activeReservation:null, form:f});
+  };
+  useCurrentTime = () => {
+    const now = new Date();
+    const opts = this.availableTimesFor();
+    const nowMin = now.getHours()*60+now.getMinutes();
+    let closest = opts[0];
+    for (const o of opts){ if (timeToMin(o)<=nowMin) closest=o; }
+    this.setState({selectedHour: closest, selectedDate: isoDate(TODAY)});
+  };
+
+  // ---- Table management ----
+  openTableForm(editing){
+    const f = editing ? {id:editing.id, cap:editing.cap, zone:editing.zone} : {id:'', cap:2, zone:'Interior'};
+    this.setState({tableMgmtOpen:'form', tableMgmtEditing:editing, tableMgmtForm:f});
+  }
+  closeTableForm = () => this.setState({tableMgmtOpen:null, tableMgmtEditing:null, tableMgmtForm:null, tableMgmtWarning:null});
+  updateTableForm(patch){ this.setState(s=>({tableMgmtForm:Object.assign({},s.tableMgmtForm,patch)})); }
+  submitTableForm = () => {
+    const f = this.state.tableMgmtForm;
+    if (!f.id.trim()) return;
+    this.setState(s=>{
+      let tables = s.tables.slice();
+      if (s.tableMgmtEditing){
+        tables = tables.map(t=>t.id===s.tableMgmtEditing.id?Object.assign({},t,{cap:Number(f.cap), zone:f.zone}):t);
+      } else {
+        tables.push({id:f.id.trim().toUpperCase(), cap:Number(f.cap), zone:f.zone, active:true});
+      }
+      return {tables, tableMgmtOpen:null, tableMgmtEditing:null, tableMgmtForm:null};
+    });
+    this.showToast(this.state.tableMgmtEditing ? 'Mesa actualizada' : 'Mesa creada correctamente');
+  };
+  toggleTableActive(table){
+    const futureReservations = this.state.reservations.filter(r=>r.table===table.id && r.date>=isoDate(TODAY) && ['Pendiente','Confirmada','En curso'].includes(r.status));
+    if (table.active && futureReservations.length>0){
+      this.setState({tableMgmtWarning: {table, count: futureReservations.length}});
+      return;
+    }
+    this.setState(s=>({tables: s.tables.map(t=>t.id===table.id?Object.assign({},t,{active:!t.active}):t)}));
+  }
+  confirmDeactivate = () => {
+    const w = this.state.tableMgmtWarning;
+    if (!w) return;
+    this.setState(s=>({tables: s.tables.map(t=>t.id===w.table.id?Object.assign({},t,{active:false}):t), tableMgmtWarning:null}));
+    this.showToast('Mesa desactivada');
+  };
+  dismissWarning = () => this.setState({tableMgmtWarning:null});
+
+  // ---- Hours ----
+  toggleHoursDay(day){ this.setState(s=>({hoursConfig: s.hoursConfig.map(h=>h.day===day?Object.assign({},h,{enabled:!h.enabled}):h)})); }
+  toggleShift(day, shift){ this.setState(s=>({hoursConfig: s.hoursConfig.map(h=>h.day===day?Object.assign({},h,{[shift]:Object.assign({},h[shift],{enabled:!h[shift].enabled})}):h)})); }
+  updateShiftTime(day, shift, field, value){ this.setState(s=>({hoursConfig: s.hoursConfig.map(h=>h.day===day?Object.assign({},h,{[shift]:Object.assign({},h[shift],{[field]:value})}):h)})); }
+  updateDuration = (e) => this.setState({reservationDuration:Number(e.target.value)});
+  updateInterval = (e) => this.setState({bookingInterval:Number(e.target.value)});
+  openClosureForm = () => this.setState({hoursEditOpen:'closure', closureForm:{date:'', label:''}});
+  closeClosureForm = () => this.setState({hoursEditOpen:null, closureForm:null});
+  updateClosureForm(patch){ this.setState(s=>({closureForm:Object.assign({},s.closureForm,patch)})); }
+  submitClosureForm = () => {
+    const f = this.state.closureForm;
+    if (!f.date || !f.label.trim()) return;
+    this.setState(s=>({closures: s.closures.concat([{id:Date.now(), date:f.date, label:f.label}]), hoursEditOpen:null, closureForm:null}));
+    this.showToast('Cierre excepcional añadido');
+  };
+  removeClosure(id){ this.setState(s=>({closures: s.closures.filter(c=>c.id!==id)})); this.showToast('Cierre eliminado'); }
+  saveHours = () => this.showToast('Horarios guardados correctamente');
+
+  // ---- Settings ----
+  updateRestaurantSetting(field, value){ this.setState(s=>({settingsRestaurant:Object.assign({},s.settingsRestaurant,{[field]:value})})); }
+  updateProfileSetting(field, value){ this.setState(s=>({settingsProfile:Object.assign({},s.settingsProfile,{[field]:value})})); }
+  saveSettings = () => this.showToast('Cambios guardados correctamente');
+
+  // ---- Public portal ----
+  goPortal = () => this.setState({screen:'portal', portalStep:1, sidebarOpen:false});
+  exitPortal = () => this.setState({screen:'dashboard'});
+  portalDayReservationCount(date){ return this.state.reservations.filter(r=>r.date===date && r.status!=='Cancelada').length; }
+  portalSlotFull(date, time, guests){
+    if (date===isoDate(addDays(TODAY,2))) return true; // demo: fully booked day
+    if (time==='13:30') return true; // demo: always-full slot
+    const compatCount = this.state.tables.filter(t=>t.active && t.cap>=guests).length;
+    const takenCount = this.state.reservations.filter(r=>r.date===date && overlapsSlot(time, r.time)===false && r.time===time && r.status!=='Cancelada').length;
+    return takenCount >= compatCount;
+  }
+  setPortalGuests(n){ this.setState({portalGuests:n, portalTime:null}); }
+  setPortalDate(d){ this.setState({portalDate:d, portalTime:null}); }
+  selectPortalTime(t){ this.setState({portalTime:t}); }
+  portalGoStep2 = () => { if (this.state.portalTime) this.setState({portalStep:2}); };
+  portalBackStep1 = () => this.setState({portalStep:1, portalConflict:false});
+  portalBackStep2 = () => this.setState({portalStep:2});
+  updatePortalForm(field, value){ this.setState(s=>({portalForm:Object.assign({},s.portalForm,{[field]:value}), portalErrors:Object.assign({},s.portalErrors,{[field]:undefined})})); }
+  portalSubmit = () => {
+    const f = this.state.portalForm;
+    const errors = {};
+    if (!f.name.trim()) errors.name = 'Indica tu nombre completo.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) errors.email = 'Introduce un correo electrónico válido.';
+    if (!/^[6-9]\d{8}$/.test(f.phone.replace(/\s/g,''))) errors.phone = 'Introduce un teléfono válido (9 dígitos).';
+    if (Object.keys(errors).length){ this.setState({portalErrors:errors}); return; }
+    if (this.state.portalTime === '21:30'){
+      this.setState({portalConflict:true, portalTime:null, portalStep:1});
+      return;
+    }
+    const ref = 'CO-'+Math.floor(10000+Math.random()*89999);
+    this.setState({portalStep:3, portalRef:ref});
+  };
+  portalRestart = () => this.setState({portalStep:1, portalTime:null, portalForm:{name:'',email:'',phone:'',notes:''}, portalErrors:{}, portalConflict:false, portalRef:null, portalDate:isoDate(addDays(TODAY,1)), portalGuests:2});
+
+  openNewReservation = () => {
+    const f = this.emptyForm({table: this.autoAssignTable(2)});
+    this.setState({panelMode:'create', activeReservation:null, form:f, sidebarOpen:false});
+  };
+
+  openEdit(r){
+    const f = this.emptyForm({
+      name:r.name, email:r.email, phone:r.phone, guests:r.guests, date:r.date, time:r.time,
+      status:r.status, table:r.table, notes:r.notes,
+    });
+    this.setState({panelMode:'edit', activeReservation:r, form:f});
+  }
+  openView(r){ this.setState({panelMode:'detail', activeReservation:r}); }
+
+  closePanel = () => this.setState({panelMode:null, activeReservation:null, form:null});
+
+  updateForm(patch){ this.setState(s=>({form: Object.assign({}, s.form, patch)})); }
+
+  computeRecurrenceDates(dateStr, occurrences){
+    const base = new Date(dateStr+'T00:00:00');
+    const dates = [];
+    for (let i=0;i<occurrences;i++){
+      const d = addDays(base, i*7);
+      const conflicted = i===2;
+      dates.push({label: fmtDate(d), bg: conflicted ? 'oklch(0.95 0.03 25)' : '#F6F5F0', statusColor: conflicted?'oklch(0.5 0.14 25)':'#2f6b4f', statusText: conflicted?'Conflicto':'Disponible', icon: I(conflicted?'alertTriangle':'checkCircle')});
+    }
+    return dates;
+  }
+
+  onFormRecurringToggle = () => {
+    this.setState(s=>{
+      const recurring = !s.form.recurring;
+      const dates = recurring ? this.computeRecurrenceDates(s.form.date, s.form.occurrences) : [];
+      return {form: Object.assign({}, s.form, {recurring, recurrenceDates: dates, recurrenceConflict: dates.some(d=>d.statusText==='Conflicto')})};
+    });
+  };
+  onFormOccurrencesChange = (e) => {
+    const occurrences = Number(e.target.value);
+    this.setState(s=>{
+      const dates = this.computeRecurrenceDates(s.form.date, occurrences);
+      return {form: Object.assign({}, s.form, {occurrences, recurrenceDates: dates, recurrenceConflict: dates.some(d=>d.statusText==='Conflicto')})};
+    });
+  };
+
+  onFormSubmit = () => {
+    const f = this.state.form;
+    if (!f.name.trim()) return;
+    if (f.recurring && f.recurrenceConflict) return;
+    const conflict = this.state.reservations.find(r=>r.table===f.table && r.date===f.date && overlapsSlot(f.time,r.time) && r.status!=='Cancelada' && r.status!=='No asistió' && (!this.state.activeReservation || r.ref!==this.state.activeReservation.ref));
+    if (conflict) return;
+    const mode = this.state.panelMode;
+    this.setState(s=>{
+      let reservations = s.reservations.slice();
+      if (mode==='create'){
+        reservations.unshift({
+          ref:'RES-'+(2000+Math.floor(Math.random()*900)), name:f.name, email:f.email, phone:f.phone,
+          date:f.date, dateLabel:fmtDate(new Date(f.date+'T00:00:00')), time:f.time, guests:f.guests,
+          table:f.table, zone:(TABLES.find(t=>t.id===f.table)||{}).zone||'Interior', status:f.status, origin:'Manual',
+          notes:f.notes, createdAt:fmtDate(TODAY), isRecurring:f.recurring, recurGroup:f.recurring?('SER-'+Math.floor(Math.random()*900)):null,
+        });
+      } else if (mode==='edit' && s.activeReservation){
+        reservations = reservations.map(r => r.ref===s.activeReservation.ref ? Object.assign({}, r, {
+          name:f.name, email:f.email, phone:f.phone, guests:f.guests, date:f.date,
+          dateLabel: fmtDate(new Date(f.date+'T00:00:00')), time:f.time, table:f.table, status:f.status, notes:f.notes,
+        }) : r);
+      }
+      return {reservations, panelMode:null, form:null, activeReservation:null};
+    });
+    this.showToast(mode==='create' ? (f.recurring ? 'Serie de reservas creada' : 'Reserva creada correctamente') : 'Reserva actualizada correctamente');
+  };
+
+  setReservationStatus(ref, status){
+    this.setState(s=>({reservations: s.reservations.map(r=>r.ref===ref?Object.assign({},r,{status}):r), panelMode:null, activeReservation:null}));
+  }
+
+  askCancel(ref){ this.setState({cancelConfirmOpen:true, cancelTargetRef:ref}); }
+  closeCancelConfirm = () => this.setState({cancelConfirmOpen:false, cancelTargetRef:null});
+  confirmCancel = () => {
+    const ref = this.state.cancelTargetRef;
+    this.setState(s=>({
+      reservations: s.reservations.map(r=>r.ref===ref?Object.assign({},r,{status:'Cancelada'}):r),
+      cancelConfirmOpen:false, cancelTargetRef:null, panelMode:null, activeReservation:null,
+    }));
+    this.showToast('Reserva cancelada');
+  };
+
+  detailActions(r){
+    const acts = [];
+    const o = (label, icon, onClick, kind) => ({label, icon:I(icon), onClick,
+      bg: kind==='primary' ? '#234438' : '#FFFFFF',
+      color: kind==='primary' ? '#FFFFFF' : (kind==='danger' ? 'oklch(0.5 0.14 25)' : '#234438'),
+      border: kind==='primary' ? 'none' : (kind==='danger' ? '1px solid oklch(0.75 0.09 25)' : '1px solid #D8D4C7')});
+    if (r.status==='Pendiente') acts.push(o('Confirmar reserva','checkCircle', ()=>this.setReservationStatus(r.ref,'Confirmada'), 'primary'));
+    if (r.status==='Confirmada') acts.push(o('Registrar llegada','logOut', ()=>this.setReservationStatus(r.ref,'En curso'), 'primary'));
+    if (r.status==='En curso') acts.push(o('Completar reserva','checkCircle', ()=>this.setReservationStatus(r.ref,'Completada'), 'primary'));
+    if (['Pendiente','Confirmada'].includes(r.status)) acts.push(o('Marcar como no asistió','x', ()=>this.setReservationStatus(r.ref,'No asistió')));
+    if (!['Completada','Cancelada','No asistió'].includes(r.status)){
+      acts.push(o('Editar reserva','edit', ()=>this.openEdit(r)));
+      acts.push(o('Cancelar reserva','x', ()=>{ this.setState({panelMode:null}); this.askCancel(r.ref); }, 'danger'));
+    }
+    return acts;
+  }
+
+  renderVals(){
+    const s = this.state;
+    const logoMark = (light) => React.createElement('div', {style:{display:'flex',alignItems:'center',gap:10}},
+      React.createElement('div', {style:{width:30,height:30,border:`2.5px solid ${light?'#F6F5F0':'#234438'}`,borderRadius:7,position:'relative'}},
+        React.createElement('div', {style:{position:'absolute',left:4,right:4,top:'50%',height:2,background: light?'#F6F5F0':'#234438'}})),
+      React.createElement('span', {style:{fontWeight:800, fontSize:18, color: light?'#F6F5F0':'#202923', letterSpacing:'-0.01em'}}, 'MesaFlow'));
+
+    const navDefs = [
+      {key:'dashboard', label:'Dashboard', icon:'dashboard'},
+      {key:'calendar', label:'Calendario', icon:'calendar'},
+      {key:'reservations', label:'Reservas', icon:'listChecks'},
+      {key:'floorplan', label:'Plano de mesas', icon:'layoutGrid'},
+      {key:'tables', label:'Gestión de mesas', icon:'table'},
+      {key:'hours', label:'Horarios', icon:'clock'},
+      {key:'settings', label:'Configuración', icon:'settings'},
+    ];
+    const navItems = navDefs.map(n => ({
+      label:n.label, icon:I(n.icon), soon: !!n.soon, disabled: !!n.soon,
+      cursor: n.soon ? 'default' : 'pointer',
+      bg: s.screen===n.key ? 'rgba(246,245,240,0.14)' : 'transparent',
+      color: n.soon ? 'rgba(246,245,240,0.45)' : '#F6F5F0',
+      onClick: n.soon ? ()=>{} : ()=>this.goTo(n.key),
+    }));
+
+    const pageMeta = {
+      dashboard: ['Dashboard', 'Resumen operativo del día'],
+      calendar: ['Calendario', 'Visión temporal de las reservas'],
+      reservations: ['Reservas', 'Gestión completa de reservas'],
+      floorplan: ['Plano de mesas', 'Distribución e identificación de mesas en tiempo real'],
+      tables: ['Gestión de mesas', 'Alta, edición y estado de las mesas del restaurante'],
+      hours: ['Horarios y disponibilidad', 'Turnos, aforo y cierres excepcionales'],
+      settings: ['Configuración', 'Datos del restaurante y del perfil'],
+    }[s.screen] || ['MesaFlow',''];
+
+    const selectedDateObj = new Date(s.selectedDate+'T00:00:00');
+    const dayReservations = s.reservations.filter(r=>r.date===s.selectedDate && r.status!=='Cancelada');
+    const totalGuests = dayReservations.reduce((a,r)=>a+r.guests,0);
+    const reservedTablesAtHour = new Set(dayReservations.filter(r=>overlapsSlot(r.time, s.selectedHour) && r.status!=='No asistió').map(r=>r.table));
+    const occupiedCount = dayReservations.filter(r=>r.status==='En curso' && reservedTablesAtHour.has(r.table)).length;
+    const reservedCount = Math.max(0, reservedTablesAtHour.size - occupiedCount);
+    const availableCount = TABLES.length - reservedTablesAtHour.size;
+    const occupancyPct = Math.round((reservedTablesAtHour.size/TABLES.length)*100);
+
+    const hourOptions = this.availableTimesFor();
+
+    const statCards = [
+      {label:'Reservas hoy', value:dayReservations.length, hint:`${selectedDateObj.toLocaleDateString('es-ES',{weekday:'long'})}`, icon:I('listChecks'), iconColor:'#234438'},
+      {label:'Comensales previstos', value:totalGuests, hint:'personas', icon:I('users'), iconColor:'#234438'},
+      {label:'Ocupación a las '+s.selectedHour, value:occupancyPct+'%', hint:`${reservedTablesAtHour.size} de ${TABLES.length} mesas`, icon:I('clock'), iconColor:'oklch(0.45 0.09 75)'},
+      {label:'Mesas disponibles', value:availableCount, hint:'a las '+s.selectedHour, icon:I('table'), iconColor:'#2f6b4f'},
+    ];
+
+    const hoursList = ['13:00','13:30','14:00','14:30','15:00','15:30','20:00','20:30','21:00','21:30','22:00'];
+    const hourlyBars = hoursList.map(h=>{
+      const count = dayReservations.filter(r=>r.time===h).length;
+      const isLunch = h < '18:00';
+      return {label:h, count, heightPx: (14+count*26)+'px', color: isLunch?'#234438':'#A8B5A2'};
+    });
+
+    const tableSummary = [
+      {label:'Disponibles', count:availableCount, color:'#2f6b4f', pct:Math.round((availableCount/TABLES.length)*100)+'%'},
+      {label:'Reservadas', count:reservedCount, color:'oklch(0.62 0.13 75)', pct:Math.round((reservedCount/TABLES.length)*100)+'%'},
+      {label:'Ocupadas', count:occupiedCount, color:'oklch(0.55 0.14 25)', pct:Math.round((occupiedCount/TABLES.length)*100)+'%'},
+    ];
+
+    const serviceSummary = [
+      {label:'Comidas', hours:'13:00 – 16:30', icon:I('sun'),
+        reservations: dayReservations.filter(r=>r.time<'18:00').length,
+        diners: dayReservations.filter(r=>r.time<'18:00').reduce((a,r)=>a+r.guests,0),
+        occupancy: Math.round((new Set(dayReservations.filter(r=>r.time<'18:00').map(r=>r.table)).size/TABLES.length)*100)+'%'},
+      {label:'Cenas', hours:'20:00 – 23:30', icon:I('moon'),
+        reservations: dayReservations.filter(r=>r.time>='18:00').length,
+        diners: dayReservations.filter(r=>r.time>='18:00').reduce((a,r)=>a+r.guests,0),
+        occupancy: Math.round((new Set(dayReservations.filter(r=>r.time>='18:00').map(r=>r.table)).size/TABLES.length)*100)+'%'},
+    ];
+
+    const sortedToday = [...dayReservations].sort((a,b)=>a.time.localeCompare(b.time));
+    const upcomingReservations = sortedToday.slice(0,6).map(r=>{
+      const sc = STATUS_COLORS[r.status];
+      return {time:r.time, name:r.name, guests:r.guests, table:r.table, origin:r.origin, statusLabel:r.status,
+        statusBg:sc.bg, statusColor:sc.color, onClick:()=>this.openView(r)};
+    });
+
+    const calendarViews = ['Día','Semana','Mes'].map(v=>({label:v, bg: s.calendarView===v?'#234438':'transparent', color: s.calendarView===v?'#FFFFFF':'#3a443d', onClick:()=>this.setState({calendarView:v})}));
+    const isMonth = s.calendarView==='Mes';
+    const dayCount = s.calendarView==='Semana' ? 7 : (isMonth ? 7 : 1);
+    const timeSlots = Array.from({length:12}, (_,i)=> (13+Math.floor(i*1.5))+':'+(i%2?'30':'00')).filter((v,i)=>i<12);
+    const slotH = 64, startHour = 13;
+    const timeToTop = (t) => {
+      const [h,m] = t.split(':').map(Number);
+      let idx;
+      if (h<18) idx = ((h-13)*60+m)/30;
+      else idx = 7 + ((h-20)*60+m)/30;
+      return idx*(slotH/2);
+    };
+    const matchesFilters = (r) => (s.filterZone==='Todas'||r.zone===s.filterZone) &&
+      (s.filterTable==='Todas'||r.table===s.filterTable) &&
+      (s.filterStatus==='Todos'||r.status===s.filterStatus) &&
+      (s.filterService==='Todos'|| (s.filterService==='Comida'? r.time<'18:00' : r.time>='18:00'));
+    const weekStart = addDays(selectedDateObj, -selectedDateObj.getDay()+1);
+    const calendarDays = Array.from({length:dayCount}, (_,i)=>{
+      const d = s.calendarView==='Día' ? selectedDateObj : addDays(weekStart,i);
+      const iso = isoDate(d);
+      const isClosed = d.getDay()===1;
+      const dayRes = s.reservations.filter(r=>r.date===iso && r.status!=='Cancelada' && matchesFilters(r));
+      // assign side-by-side columns for overlapping reservations
+      const sorted = [...dayRes].sort((a,b)=>timeToMin(a.time)-timeToMin(b.time));
+      const cols = [];
+      sorted.forEach(r=>{ r._s=timeToMin(r.time); r._e=r._s+DURATION_MIN;
+        let placed=false;
+        for (let c=0;c<cols.length;c++){ if (!cols[c].some(o=>rangesOverlap(o._s,o._e,r._s,r._e))){ cols[c].push(r); r._col=c; placed=true; break; } }
+        if (!placed){ cols.push([r]); r._col=cols.length-1; }
+      });
+      sorted.forEach(r=>{
+        const overlapping = sorted.filter(o=>rangesOverlap(o._s,o._e,r._s,r._e));
+        r._ncols = Math.max(1, ...overlapping.map(o=>o._col+1));
+      });
+      const evs = sorted.map(r=>{
+        const sc = STATUS_COLORS[r.status];
+        const top = timeToTop(r.time);
+        const heightPx = (DURATION_MIN/30)*(slotH/2) - 4;
+        const wPct = 100/r._ncols;
+        return {timeRange:r.time+'–'+slotEndLabel(r.time), name:r.name, guests:r.guests, table:r.table, top:top+'px', height:heightPx+'px',
+          left:(r._col*wPct)+'%', width:'calc('+wPct+'% - 3px)',
+          bg:sc.bg, borderColor:sc.color, textColor:sc.color, onClick:()=>this.openView(r)};
+      });
+      return {
+        weekday: DOW[d.getDay()].slice(0,3), num: d.getDate(), numColor: iso===s.selectedDate ? '#234438' : '#202923',
+        headerBg: iso===isoDate(TODAY) ? '#F6F5F0' : '#FFFFFF',
+        closedSlots: isClosed ? '#F3F1E8' : 'transparent', events: evs,
+      };
+    });
+
+    const monthStart = new Date(selectedDateObj.getFullYear(), selectedDateObj.getMonth(), 1);
+    const monthGridStart = addDays(monthStart, -((monthStart.getDay()+6)%7));
+    const monthCells = Array.from({length:42}, (_,i)=>{
+      const d = addDays(monthGridStart, i);
+      const iso = isoDate(d);
+      const dayRes = s.reservations.filter(r=>r.date===iso && r.status!=='Cancelada' && matchesFilters(r));
+      const inMonth = d.getMonth()===selectedDateObj.getMonth();
+      const isToday = iso===isoDate(TODAY);
+      return {
+        num: d.getDate(), iso, inMonth,
+        isToday,
+        dimOpacity: inMonth ? '1' : '0.4',
+        bg: isToday ? '#F6F5F0' : '#FFFFFF',
+        numBg: isToday ? '#234438' : 'transparent',
+        numColor: isToday ? '#FFFFFF' : '#202923',
+        count: dayRes.length, hasEvents: dayRes.length>0,
+        guests: dayRes.reduce((a,r)=>a+r.guests,0),
+        onClick: ()=>this.setState({selectedDate:iso, calendarView:'Día'}),
+      };
+    });
+
+    let filtered = s.reservations.filter(r => {
+      if (s.filterStatus!=='Todos' && r.status!==s.filterStatus) return false;
+      if (s.filterZone!=='Todas' && r.zone!==s.filterZone) return false;
+      if (s.filterTable!=='Todas' && r.table!==s.filterTable) return false;
+      if (s.filterDate && r.date!==s.filterDate) return false;
+      if (s.searchQuery){
+        const q = s.searchQuery.toLowerCase();
+        if (![r.name,r.phone,r.email,r.ref].some(f=>String(f||'').toLowerCase().includes(q))) return false;
+      }
+      return true;
+    }).sort((a,b)=> b.date.localeCompare(a.date) || a.time.localeCompare(b.time));
+
+    const pageSize = 8;
+    const totalPages = Math.max(1, Math.ceil(filtered.length/pageSize));
+    const page = Math.min(s.page, totalPages);
+    const pageSlice = filtered.slice((page-1)*pageSize, page*pageSize);
+    const filteredReservations = pageSlice.map(r=>{
+      const sc = STATUS_COLORS[r.status];
+      const isFinal = ['Cancelada','Completada','No asistió'].includes(r.status);
+      return {
+        ref:r.ref, name:r.name, phone:r.phone, date:r.dateLabel, time:r.time, guests:r.guests, table:r.table,
+        statusLabel:r.status, statusBg:sc.bg, statusColor:sc.color, origin:r.origin,
+        isRecurring:r.isRecurring,
+        onView:()=>this.openView(r), onEdit: isFinal ? ()=>{} : ()=>this.openEdit(r),
+        editDisabled: isFinal, editColor: isFinal ? '#C9C4B4' : '#234438',
+        onCancel: isFinal ? ()=>{} : ()=>this.askCancel(r.ref),
+        cancelDisabled: isFinal,
+        cancelColor: isFinal ? '#C9C4B4' : 'oklch(0.5 0.14 25)',
+      };
+    });
+
+    let panelTitle='', panelSubtitle='', detail=null, form=null;
+    const panelIsDetail = s.panelMode==='detail';
+    const panelIsForm = s.panelMode==='create' || s.panelMode==='edit';
+    if (panelIsDetail && s.activeReservation){
+      const r = s.activeReservation; const sc = STATUS_COLORS[r.status];
+      panelTitle = 'Detalle de reserva'; panelSubtitle = r.ref;
+      const [h,m] = r.time.split(':').map(Number);
+      const endMin = h*60+m+90;
+      const endLabel = String(Math.floor(endMin/60)%24).padStart(2,'0')+':'+String(endMin%60).padStart(2,'0');
+      detail = {statusLabel:r.status, statusBg:sc.bg, statusColor:sc.color, ref:r.ref, name:r.name, email:r.email,
+        phone:r.phone, date:r.dateLabel, timeRange:r.time+' – '+endLabel,
+        guests:r.guests, table:r.table, zone:r.zone, notes:r.notes, origin:r.origin, createdAt:r.createdAt,
+        isRecurring:r.isRecurring, actions:this.detailActions(r)};
+    }
+    if (panelIsForm && s.form){
+      const f = s.form;
+      panelTitle = s.panelMode==='create' ? 'Nueva reserva' : 'Editar reserva';
+      panelSubtitle = s.panelMode==='edit' && s.activeReservation ? s.activeReservation.ref : 'Casa Oliva';
+      const compatibleTables = s.tables.filter(t=>t.active && t.cap>=Number(f.guests)).map(t=>t.id+' · '+t.cap+'p · '+t.zone);
+      const tableObj = s.tables.find(t=>t.id===f.table);
+      const conflictRes = s.reservations.find(r=>r.table===f.table && r.date===f.date && overlapsSlot(f.time,r.time) && r.status!=='Cancelada' && r.status!=='No asistió' && (!s.activeReservation || r.ref!==s.activeReservation.ref));
+      const noAvailability = !tableObj || !tableObj.active || !!conflictRes;
+      const blockSubmit = (f.recurring && f.recurrenceConflict) || noAvailability;
+      form = {
+        name:f.name, onName:e=>this.updateForm({name:e.target.value}), nameBorder:'#D8D4C7',
+        email:f.email, onEmail:e=>this.updateForm({email:e.target.value}),
+        phone:f.phone, onPhone:e=>this.updateForm({phone:e.target.value}),
+        guests:f.guests, onGuests:e=>{ const g=Number(e.target.value); this.updateForm({guests:g, table:this.autoAssignTable(g)}); },
+        date:f.date, onDate:e=>this.updateForm({date:e.target.value}),
+        time:f.time, onTime:e=>this.updateForm({time:e.target.value}), timeOptions:this.availableTimesFor(),
+        status:f.status, onStatus:e=>this.updateForm({status:e.target.value}),
+        table:f.table, onTable:e=>this.updateForm({table:e.target.value.split(' ')[0]}), tableOptions:compatibleTables,
+        tableAssignedLabel: 'Mesa '+f.table+' (asignación automática)',
+        notes:f.notes, onNotes:e=>this.updateForm({notes:e.target.value}),
+        recurring:f.recurring, onRecurringToggle:this.onFormRecurringToggle,
+        occurrences:f.occurrences, onOccurrences:this.onFormOccurrencesChange,
+        recurrenceDates:f.recurrenceDates, recurrenceConflict:f.recurrenceConflict,
+        summary: `${f.name||'El cliente'} · ${f.guests} comensales · ${f.date} a las ${f.time} · Mesa ${f.table}.`,
+        onSubmit: blockSubmit ? ()=>{} : this.onFormSubmit,
+        submitLabel: s.panelMode==='create' ? (f.recurring?'Confirmar serie':'Crear reserva') : 'Guardar cambios',
+        submitDisabled: blockSubmit, submitBg: blockSubmit?'#C9C4B4':'#234438', submitCursor: blockSubmit?'not-allowed':'pointer',
+        noAvailability, conflictRef: conflictRes ? conflictRes.ref : null,
+      };
+    }
+
+    const cancelTargetRes = s.reservations.find(x=>x.ref===s.cancelTargetRef);
+    const cancelTarget = cancelTargetRes ? cancelTargetRes.name : '';
+
+    // ---- Floor plan ----
+    const floorTables = s.tables.filter(t=> s.floorZoneFilter==='Todas' || t.zone===s.floorZoneFilter);
+    const buildTile = (t) => {
+      const status = this.tableStatusAt(t, s.selectedDate, s.selectedHour);
+      const fs = FLOOR_STATUS_STYLE[status];
+      return {
+        id:t.id, cap:t.cap, zone:t.zone, status, bg:fs.bg, border:fs.border, text:fs.text,
+        selected: s.selectedFloorTable===t.id,
+        shape: t.cap<=2 ? '50%' : '10px', w: t.cap>=6 ? '84px' : '62px', h:'62px',
+        chairs: chairSlots(t.cap),
+        onClick: ()=>this.selectFloorTable(t.id),
+      };
+    };
+    const floorInterior = floorTables.filter(t=>t.zone==='Interior').map(buildTile);
+    const floorTerraza = floorTables.filter(t=>t.zone==='Terraza').map(buildTile);
+    const floorLegend = Object.keys(FLOOR_STATUS_STYLE).map(k=>({label:k, color:FLOOR_STATUS_STYLE[k].border}));
+    const floorOccCounts = ['Disponible','Reservada','Ocupada','Desactivada'].map(st=>({
+      label:st, count: s.tables.filter(t=>this.tableStatusAt(t,s.selectedDate,s.selectedHour)===st).length, color:FLOOR_STATUS_STYLE[st].border,
+    }));
+    const selTable = s.tables.find(t=>t.id===s.selectedFloorTable);
+    let floorSelectedPanel = null;
+    if (selTable){
+      const status = this.tableStatusAt(selTable, s.selectedDate, s.selectedHour);
+      const currentRes = s.reservations.filter(r=>r.table===selTable.id && r.date===s.selectedDate && overlapsSlot(r.time,s.selectedHour) && r.status!=='Cancelada' && r.status!=='No asistió');
+      const upcoming = s.reservations.filter(r=>r.table===selTable.id && r.date>=isoDate(TODAY) && r.status!=='Cancelada' && r.status!=='No asistió' && !(r.date===s.selectedDate && currentRes.includes(r)))
+        .sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time)).slice(0,4);
+      floorSelectedPanel = {
+        id:selTable.id, cap:selTable.cap, zone:selTable.zone, status, statusBg:FLOOR_STATUS_STYLE[status].bg, statusColor:FLOOR_STATUS_STYLE[status].text,
+        current: currentRes.map(r=>({name:r.name, time:r.time+'–'+slotEndLabel(r.time), guests:r.guests, onClick:()=>this.openView(r)})),
+        hasCurrent: currentRes.length>0,
+        upcoming: upcoming.map(r=>({label:fmtDate(new Date(r.date+'T00:00:00')), time:r.time, name:r.name, guests:r.guests, onClick:()=>this.openView(r)})),
+        canCreate: status==='Disponible',
+        onCreate: ()=>this.openNewReservationForTable(selTable.id),
+      };
+    }
+
+    // ---- Table management ----
+    const tmFiltered = s.tables.filter(t=>(s.floorZoneFilter==='Todas'||t.zone===s.floorZoneFilter));
+    const tableRows = s.tables.map(t=>({
+      id:t.id, cap:t.cap, zone:t.zone, active:t.active,
+      statusLabel: t.active?'Activa':'Desactivada', statusBg: t.active?'oklch(0.93 0.05 155)':'#EEEBE0', statusColor: t.active?'oklch(0.38 0.08 155)':'#8a9188',
+      onEdit:()=>this.openTableForm(t), onToggle:()=>this.toggleTableActive(t),
+      toggleLabel: t.active?'Desactivar':'Activar',
+    }));
+    let tableFormVals = null;
+    if (s.tableMgmtOpen==='form' && s.tableMgmtForm){
+      const tf = s.tableMgmtForm;
+      tableFormVals = {
+        id:tf.id, onId:e=>this.updateTableForm({id:e.target.value}), idDisabled: !!s.tableMgmtEditing,
+        cap:tf.cap, onCap:e=>this.updateTableForm({cap:e.target.value}),
+        zone:tf.zone, onZone:e=>this.updateTableForm({zone:e.target.value}),
+        isEdit: !!s.tableMgmtEditing, onSubmit:this.submitTableForm,
+      };
+    }
+
+    // ---- Hours ----
+    const hoursRows = s.hoursConfig.map(h=>({
+      day:h.day, enabled:h.enabled, onToggleDay:()=>this.toggleHoursDay(h.day),
+      rowOpacity: h.enabled?'1':'0.4', dayDisabled: !h.enabled,
+      lunchEnabled:h.lunch.enabled, onToggleLunch:()=>this.toggleShift(h.day,'lunch'),
+      lunchOpen:h.lunch.open, onLunchOpen:e=>this.updateShiftTime(h.day,'lunch','open',e.target.value),
+      lunchClose:h.lunch.close, onLunchClose:e=>this.updateShiftTime(h.day,'lunch','close',e.target.value),
+      dinnerEnabled:h.dinner.enabled, onToggleDinner:()=>this.toggleShift(h.day,'dinner'),
+      dinnerOpen:h.dinner.open, onDinnerOpen:e=>this.updateShiftTime(h.day,'dinner','open',e.target.value),
+      dinnerClose:h.dinner.close, onDinnerClose:e=>this.updateShiftTime(h.day,'dinner','close',e.target.value),
+    }));
+    const closureRows = s.closures.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(c=>({
+      id:c.id, date:fmtDate(new Date(c.date+'T00:00:00')), label:c.label, onRemove:()=>this.removeClosure(c.id),
+    }));
+
+    // ---- Settings ----
+    const settingsVals = {
+      rName:s.settingsRestaurant.name, onRName:e=>this.updateRestaurantSetting('name',e.target.value),
+      rAddress:s.settingsRestaurant.address, onRAddress:e=>this.updateRestaurantSetting('address',e.target.value),
+      rPhone:s.settingsRestaurant.phone, onRPhone:e=>this.updateRestaurantSetting('phone',e.target.value),
+      rEmail:s.settingsRestaurant.email, onREmail:e=>this.updateRestaurantSetting('email',e.target.value),
+      rCapacity:s.settingsRestaurant.capacity, onRCapacity:e=>this.updateRestaurantSetting('capacity',e.target.value),
+      rCuisine:s.settingsRestaurant.cuisine, onRCuisine:e=>this.updateRestaurantSetting('cuisine',e.target.value),
+      pName:s.settingsProfile.name, onPName:e=>this.updateProfileSetting('name',e.target.value),
+      pEmail:s.settingsProfile.email, onPEmail:e=>this.updateProfileSetting('email',e.target.value),
+      pRole:s.settingsProfile.role, onSave:this.saveSettings,
+    };
+
+    // ---- Public portal ----
+    const portalDateObj = new Date(s.portalDate+'T00:00:00');
+    const portalDayFull = s.portalDate === isoDate(addDays(TODAY,2));
+    const portalLunch = ['13:00','13:30','14:00','14:30','15:00','15:30'];
+    const portalDinner = ['20:00','20:30','21:00','21:30','22:00','22:30'];
+    const buildSlots = (arr) => arr.map(t=>{
+      const full = this.portalSlotFull(s.portalDate, t, s.portalGuests);
+      const selected = s.portalTime===t;
+      return {
+        time:t, full, selected, display: full ? t+' · Completo' : t,
+        cursor: full?'not-allowed':'pointer',
+        border: selected ? '2px solid #234438' : '1px solid #D8D4C7',
+        bg: full ? '#F1EFE6' : (selected ? '#234438' : '#FFFFFF'),
+        color: full ? '#B4AE9C' : (selected ? '#FFFFFF' : '#2b2420'),
+        onClick: full ? ()=>{} : ()=> this.selectPortalTime(t),
+      };
+    });
+    const portalSteps = [1,2,3].map(n=>({
+      num:n, label:['Fecha y mesa','Tus datos','Confirmación'][n-1],
+      bg: s.portalStep>=n ? '#234438' : '#FFFFFF', color: s.portalStep>=n ? '#FFFFFF' : '#8a9188',
+      textColor: s.portalStep>=n ? '#2b2420' : '#8a9188', showLine: n<3,
+    }));
+    const portalVals = {
+      steps: portalSteps, isStep1: s.portalStep===1, isStep2: s.portalStep===2, isStep3: s.portalStep===3,
+      date:s.portalDate, onDate:e=>this.setPortalDate(e.target.value),
+      guests:s.portalGuests, guestsWord: s.portalGuests===1?'persona':'personas',
+      onGuestsMinus:()=>this.setPortalGuests(Math.max(1,s.portalGuests-1)), onGuestsPlus:()=>this.setPortalGuests(Math.min(10,s.portalGuests+1)),
+      dateLabel: fmtDate(portalDateObj), dayFull: portalDayFull, slotsDisplay: portalDayFull?'none':'flex',
+      lunchSlots: portalDayFull?[]:buildSlots(portalLunch), dinnerSlots: portalDayFull?[]:buildSlots(portalDinner),
+      continueDisabled: !s.portalTime, continueCursor: s.portalTime?'pointer':'not-allowed',
+      continueBg: s.portalTime?'#234438':'#C9C4B4', onContinue: this.portalGoStep2,
+      conflict: s.portalConflict,
+      name:s.portalForm.name, onName:e=>this.updatePortalForm('name',e.target.value), nameError:s.portalErrors.name,
+      nameBorder: s.portalErrors.name?'oklch(0.6 0.14 25)':'#D8D4C7',
+      email:s.portalForm.email, onEmail:e=>this.updatePortalForm('email',e.target.value), emailError:s.portalErrors.email,
+      emailBorder: s.portalErrors.email?'oklch(0.6 0.14 25)':'#D8D4C7',
+      phone:s.portalForm.phone, onPhone:e=>this.updatePortalForm('phone',e.target.value), phoneError:s.portalErrors.phone,
+      phoneBorder: s.portalErrors.phone?'oklch(0.6 0.14 25)':'#D8D4C7',
+      notes:s.portalForm.notes, onNotes:e=>this.updatePortalForm('notes',e.target.value),
+      summaryDate:fmtDate(portalDateObj), summaryTime:s.portalTime, summaryGuests:s.portalGuests,
+      onBack1:this.portalBackStep1, onBack2:this.portalBackStep2, onSubmit:this.portalSubmit,
+      ref:s.portalRef, onRestart:this.portalRestart, onExit:this.exitPortal,
+    };
+
+    return {
+      isLogin: s.screen==='login', isApp: s.screen!=='login' && s.screen!=='portal',
+      loginUser:s.loginUser, onLoginUserChange:e=>this.setState({loginUser:e.target.value}),
+      loginPass:s.loginPass, onLoginPassChange:e=>this.setState({loginPass:e.target.value, loginError:false}),
+      loginPassInputType: s.loginPassVisible?'text':'password',
+      toggleLoginPassVisible: ()=>this.setState(st=>({loginPassVisible:!st.loginPassVisible})),
+      loginEyeIcon: I(s.loginPassVisible?'eyeOff':'eye'),
+      loginError:s.loginError, onLoginSubmit:this.onLoginSubmit,
+      logoMark: logoMark(false), logoMarkLight: logoMark(true),
+      icons: {alertCircle:I('alertCircle'), plus:I('plus'), menu:I('menu'), chevronLeft:I('chevronLeft'), chevronRight:I('chevronRight'),
+        layoutGrid:I('layoutGrid'), users:I('users'), user:I('user'), calendar:I('calendar'), messageSquare:I('messageSquare'),
+        globe:I('globe'), repeat:I('repeat'), armchair:I('armchair'), search:I('search'), searchX:I('searchX'), eye:I('eye'),
+        edit:I('edit'), x:I('x'), checkCircle:I('checkCircle'), logOut:I('logOut'), alertTriangle:I('alertTriangle'),
+        checkCircleLg: React.createElement('div',{style:{transform:'scale(2.2)'}}, I('checkCircle')), clock:I('clock')},
+      navItems, pageTitle:pageMeta[0], pageSubtitle:pageMeta[1],
+      sidebarOpen:s.sidebarOpen, sidebarOpenClass: s.sidebarOpen?'mf-open':'',
+      openSidebar:()=>this.setState({sidebarOpen:true}), closeSidebar:()=>this.setState({sidebarOpen:false}),
+      openNewReservation:this.openNewReservation,
+      isDashboard:s.screen==='dashboard', isCalendar:s.screen==='calendar', isReservations:s.screen==='reservations',
+      isFloorplan:s.screen==='floorplan', isTables:s.screen==='tables', isHours:s.screen==='hours', isSettings:s.screen==='settings',
+      isMonth, isWeekOrDay: !isMonth, monthCells, monthLabel: MONTHS[selectedDateObj.getMonth()]+' de '+selectedDateObj.getFullYear(),
+      weekdayLabels:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'], calendarMinWidth: (60+dayCount*140)+'px',
+      filterTable:s.filterTable, onFilterTableChange:e=>this.setState({filterTable:e.target.value, page:1}),
+      allTableOptions: s.tables.map(t=>t.id),
+      floorZoneFilter:s.floorZoneFilter,
+      onFloorAll:()=>this.setState({floorZoneFilter:'Todas', selectedFloorTable:null}),
+      onFloorInterior:()=>this.setState({floorZoneFilter:'Interior', selectedFloorTable:null}),
+      onFloorTerraza:()=>this.setState({floorZoneFilter:'Terraza', selectedFloorTable:null}),
+      floorZoneAllBg: s.floorZoneFilter==='Todas'?'#234438':'transparent', floorZoneAllColor: s.floorZoneFilter==='Todas'?'#FFFFFF':'#3a443d',
+      floorZoneIntBg: s.floorZoneFilter==='Interior'?'#234438':'transparent', floorZoneIntColor: s.floorZoneFilter==='Interior'?'#FFFFFF':'#3a443d',
+      floorZoneTerBg: s.floorZoneFilter==='Terraza'?'#234438':'transparent', floorZoneTerColor: s.floorZoneFilter==='Terraza'?'#FFFFFF':'#3a443d',
+      floorInterior: floorInterior.map(t=>Object.assign({},t,{outline: t.selected?'2.5px solid #202923':'none'})),
+      floorTerraza: floorTerraza.map(t=>Object.assign({},t,{outline: t.selected?'2.5px solid #202923':'none'})),
+      hasInterior: floorInterior.length>0, hasTerraza: floorTerraza.length>0,
+      floorLegend, floorOccCounts, floorSelectedPanel, hasFloorSelection: !!selTable, noFloorSelection: !selTable,
+      useCurrentTime:this.useCurrentTime,
+      tableRows, tableMgmtOpen:s.tableMgmtOpen, tableFormVals, tableMgmtWarning:s.tableMgmtWarning,
+      tableFormIsEditTitle: s.tableMgmtEditing ? 'Editar mesa '+s.tableMgmtEditing.id : 'Nueva mesa',
+      tableFormSubmitLabel: s.tableMgmtEditing ? 'Guardar cambios' : 'Crear mesa',
+      tableMgmtWarningTable: s.tableMgmtWarning ? s.tableMgmtWarning.table.id : '',
+      tableMgmtWarningCount: s.tableMgmtWarning ? s.tableMgmtWarning.count : 0,
+      openNewTable:()=>this.openTableForm(null), closeTableForm:this.closeTableForm,
+      confirmDeactivate:this.confirmDeactivate, dismissWarning:this.dismissWarning,
+      hoursRows, closureRows, reservationDuration:s.reservationDuration, onDurationChange:this.updateDuration,
+      bookingInterval:s.bookingInterval, onIntervalChange:this.updateInterval,
+      hoursEditOpen:s.hoursEditOpen, closureForm:s.closureForm, openClosureForm:this.openClosureForm, closeClosureForm:this.closeClosureForm,
+      onClosureDate:e=>this.updateClosureForm({date:e.target.value}), onClosureLabel:e=>this.updateClosureForm({label:e.target.value}),
+      submitClosureForm:this.submitClosureForm, saveHours:this.saveHours,
+      settings:settingsVals,
+      portal:portalVals, isPortal: s.screen==='portal', goPortal:this.goPortal,
+      selectedDateLabel: fmtDate(selectedDateObj),
+      onPrevDay:()=>this.setState({selectedDate:isoDate(addDays(selectedDateObj,-1))}),
+      onNextDay:()=>this.setState({selectedDate:isoDate(addDays(selectedDateObj,1))}),
+      onToday:()=>this.setState({selectedDate:isoDate(TODAY)}),
+      selectedHour:s.selectedHour, onHourChange:e=>this.setState({selectedHour:e.target.value}), hourOptions,
+      statCards, hourlyBars, tableSummary, serviceSummary, upcomingReservations,
+      goToReservations:()=>this.goTo('reservations'), goFloorplan:()=>this.goTo('floorplan'),
+      calendarViews, calendarDayCount:dayCount, calendarDays, timeSlots,
+      filterZone:s.filterZone, onFilterZoneChange:e=>this.setState({filterZone:e.target.value}),
+      filterStatus:s.filterStatus, onFilterStatusChange:e=>this.setState({filterStatus:e.target.value}),
+      filterService:s.filterService, onFilterServiceChange:e=>this.setState({filterService:e.target.value}),
+      searchQuery:s.searchQuery, onSearchChange:e=>this.setState({searchQuery:e.target.value, page:1}),
+      filterDate:s.filterDate, onFilterDateChange:e=>this.setState({filterDate:e.target.value, page:1}),
+      filteredReservations, noResults: filteredReservations.length===0,
+      pageInfo: `${filtered.length===0?0:(page-1)*pageSize+1}–${Math.min(page*pageSize,filtered.length)} de ${filtered.length}`,
+      onPrevPage:()=>this.setState(st=>({page:Math.max(1,st.page-1)})), onNextPage:()=>this.setState(st=>({page:Math.min(totalPages,st.page+1)})),
+      panelOpen: panelIsDetail || panelIsForm, panelTitle, panelSubtitle, panelIsDetail, panelIsForm, detail, form,
+      closePanel:this.closePanel,
+      guestOptions:[1,2,3,4,5,6], occurrenceOptions:[2,3,4,5,6,7,8],
+      toast:s.toast,
+      cancelConfirmOpen:s.cancelConfirmOpen, cancelTarget, closeCancelConfirm:this.closeCancelConfirm, confirmCancel:this.confirmCancel,
+      onLogout:this.onLogout,
+      portalStepLabels: ['Fecha y mesa','Tus datos','Confirmación'].map((l,i)=>({label:l, num:i+1,
+        bg: s.portalStep>=i+1 ? '#234438' : '#FFFFFF', color: s.portalStep>=i+1 ? '#FFFFFF' : '#8a9188',
+        textColor: s.portalStep>=i+1 ? '#2b2420' : '#8a9188'})),
+    };
+  }
+}
+
+</script>
+</body>
+</html>

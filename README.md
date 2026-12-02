@@ -1,0 +1,189 @@
+# MesaFlow
+
+**Sistema full stack de gestión de reservas para restaurantes.**
+
+MesaFlow es una aplicación web diseñada para digitalizar y optimizar la gestión de reservas de Casa Oliva, un restaurante ficticio especializado en cocina mediterránea contemporánea.
+
+La aplicación centraliza las reservas, la disponibilidad de las mesas, los horarios de apertura y la ocupación del restaurante, proporcionando al personal las herramientas necesarias para gestionar su actividad diaria desde un único lugar.
+
+Además, incorpora un portal público desde el que los clientes pueden consultar la disponibilidad y reservar una mesa sin necesidad de registrarse.
+
+## Características principales
+
+### Panel de gestión
+
+- **Dashboard:** estadísticas de reservas, comensales, ocupación y distribución de reservas por franjas horarias.
+- **Calendario interactivo:** visualización diaria, semanal y mensual de las reservas.
+- **Gestión de reservas:** creación, edición, búsqueda, filtrado y cancelación de reservas.
+- **Plano interactivo:** representación visual de las mesas del restaurante y su disponibilidad en función de la fecha y hora seleccionadas.
+- **Asignación automática de mesas:** selección de la mesa disponible que mejor se ajuste al número de comensales.
+- **Prevención de solapamientos:** control de conflictos entre reservas mediante validaciones, transacciones y restricciones de base de datos.
+- **Reservas recurrentes:** creación de series semanales con comprobación de disponibilidad en todas las fechas.
+- **Gestión de mesas:** administración de capacidades, zonas y disponibilidad.
+- **Horarios y disponibilidad:** configuración de turnos, días de apertura, duración de las reservas y cierres excepcionales.
+- **Autenticación y autorización:** acceso restringido al personal autorizado mediante el sistema de autenticación de Django.
+
+### Portal público
+
+- Consulta de disponibilidad de mesas.
+- Selección de fecha, hora y número de comensales.
+- Reserva online sin necesidad de crear una cuenta.
+- Confirmación automática de reservas.
+- Generación de referencias de reserva.
+- Diseño responsive adaptado a dispositivos móviles.
+
+## Stack tecnológico
+
+### Frontend
+
+| Tecnología | Propósito |
+|---|---|
+| React | Desarrollo de interfaces de usuario |
+| TypeScript | Tipado estático |
+| Vite | Entorno de desarrollo y compilación |
+| SASS/SCSS | Estilos y sistema de diseño |
+| React Router | Navegación entre páginas |
+| TanStack Query | Gestión del estado del servidor y peticiones HTTP |
+| FullCalendar | Calendario interactivo de reservas |
+| Chart.js | Visualización de estadísticas |
+| Lucide React | Iconografía |
+| pnpm | Gestión de dependencias |
+
+### Backend
+
+| Tecnología | Propósito |
+|---|---|
+| Python | Lenguaje de programación |
+| Django (última versión estable) | Framework backend |
+| Django REST Framework | Desarrollo de la API REST |
+| Django ORM | Acceso y gestión de datos |
+| Django Auth | Autenticación y autorización |
+| PostgreSQL | Base de datos relacional |
+| Psycopg | Conexión con PostgreSQL |
+
+### Testing
+
+| Tecnología | Propósito |
+|---|---|
+| Pytest | Pruebas unitarias y de integración |
+| pytest-django | Pruebas específicas de Django |
+| Vitest | Pruebas del frontend |
+| Playwright | Pruebas end-to-end |
+
+### Infraestructura prevista
+
+| Tecnología | Propósito |
+|---|---|
+| Vercel | Alojamiento y despliegue |
+| Neon | Base de datos PostgreSQL en la nube |
+| Git | Control de versiones |
+| GitHub | Repositorio de código |
+
+## Arquitectura
+
+MesaFlow sigue una arquitectura cliente-servidor con separación entre frontend y backend, organizados dentro de un único repositorio.
+
+El frontend está desarrollado con React y TypeScript y se comunica con el backend mediante una API REST construida con Django REST Framework.
+
+El backend sigue una arquitectura de monolito modular, separando las diferentes responsabilidades del sistema en aplicaciones Django independientes dentro del mismo proyecto.
+
+La lógica de negocio, la validación de datos, la gestión de disponibilidad y las operaciones sobre la base de datos se centralizan en el backend, garantizando la consistencia de la información independientemente del origen de las peticiones.
+
+```text
+React + TypeScript
+        │
+        │ HTTP / JSON
+        ▼
+Django REST Framework
+        │
+        ▼
+Django · Lógica de negocio
+        │
+        ▼
+Django ORM
+        │
+        ▼
+PostgreSQL
+```
+
+## Estructura del proyecto
+
+```text
+mesaflow/
+├── backend/       # Backend y API REST
+│   ├── config/    # Configuración de Django
+│   ├── apps/      # Módulos de negocio
+│   └── tests/     # Pruebas automatizadas
+├── frontend/      # Aplicación React
+├── design/        # Referencia visual del producto
+├── docs/          # Documentación técnica y funcional
+├── specs/         # Especificaciones de desarrollo
+├── AGENTS.md
+├── CLAUDE.md
+└── README.md
+```
+
+## Modelo de datos
+
+El sistema se organiza alrededor de las siguientes entidades:
+
+- **User:** usuarios del panel de gestión.
+- **Table:** mesas del restaurante, capacidad y zona.
+- **Booking:** reservas y datos de los clientes.
+- **Availability:** horarios de apertura y turnos.
+- **Closure:** cierres excepcionales del restaurante.
+- **RecurringBooking:** series de reservas recurrentes.
+- **RestaurantSettings:** configuración operativa del restaurante.
+
+## Seguridad e integridad de datos
+
+La arquitectura de MesaFlow contempla:
+
+- Autenticación mediante sesiones de Django.
+- Protección CSRF.
+- Control de acceso basado en permisos.
+- Validación de datos en el servidor.
+- Protección de los endpoints privados.
+- Prevención de reservas duplicadas.
+- Control de concurrencia.
+- Transacciones atómicas para reservas recurrentes.
+- Restricciones de integridad en PostgreSQL.
+- Gestión segura de credenciales mediante variables de entorno.
+- Separación entre los entornos de desarrollo, pruebas y producción.
+
+## Metodología de desarrollo
+
+El proyecto se desarrolla siguiendo **Spec-Driven Development (SDD)**, una metodología que sitúa las especificaciones funcionales y técnicas como fuente de verdad durante todo el ciclo de desarrollo.
+
+Cada funcionalidad dispone de tres documentos:
+
+- `spec.md`: requisitos funcionales y criterios de aceptación.
+- `plan.md`: diseño técnico y estrategia de implementación.
+- `tasks.md`: tareas de desarrollo y validación.
+
+Este enfoque facilita la trazabilidad de los requisitos, la consistencia arquitectónica, el mantenimiento del código y la verificación del comportamiento esperado mediante pruebas automatizadas.
+
+## Diseño y experiencia de usuario
+
+MesaFlow cuenta con una identidad visual inspirada en el sector gastronómico, combinando una estética cálida y minimalista con una interfaz de gestión profesional.
+
+El panel privado prioriza la eficiencia operativa, mientras que el portal público ofrece una experiencia de reserva sencilla, elegante y accesible.
+
+La aplicación utiliza un sistema de diseño consistente, componentes reutilizables y una interfaz adaptable a ordenadores, tablets y dispositivos móviles.
+
+## Contexto académico
+
+MesaFlow forma parte de los proyectos prácticos del módulo de Django del Máster en Desarrollo Full Stack de Conquer Blocks.
+
+El proyecto tiene como objetivo aplicar conocimientos de desarrollo frontend y backend, arquitectura de software, APIs REST, bases de datos relacionales, autenticación, seguridad, lógica de negocio y pruebas automatizadas en un escenario que simula las necesidades reales de un restaurante.
+
+## Estado del proyecto
+
+En desarrollo.
+
+## Autor
+
+**Álvaro Barrena Revilla**
+
+- Portfolio: [alvarobarrena.com](https://www.alvarobarrena.com/)
+- GitHub: [github.com/alvarobarrenadev](https://github.com/alvarobarrenadev)

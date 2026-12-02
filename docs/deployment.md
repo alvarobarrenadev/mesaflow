@@ -1,0 +1,43 @@
+# Despliegue gratuito
+
+Objetivo 0 €/mes para proyecto personal no comercial. Vercel Hobby + Neon Free como primera opción. No comprar dominio, ni activar planes de pago, ni añadir tarjeta/upgrade automáticamente. Cuotas y elegibilidad cambian; verificar en cuentas reales. No se ha realizado despliegue desde esta especificación.
+
+## 1. Estrategia principal
+
+Verificar en el spike que el runtime admite la versión de Python elegida y la última versión estable de Django fijada (6.1.3 a 26/11/2026). Si falla Vercel, probar fallback gratuito sin degradar Django.
+
+Monorepo, Vercel Services (beta) con React/Vite en raíz pública y Django bajo `/api/*`. Seguir esquema oficial de `experimentalServices` y rewrites vigentes (no inventar vercel.json); confirmar que Hobby permite la combinación y que Django conserva paths. API y SPA mismo origin, rewrites API antes de fallback SPA, static/assets reales antes de fallback; Django admin no es parte pública obligatoria. URL gratuita *.vercel.app.
+
+Neon proyecto independiente de CRM, DB de demo; proyecto/branch separado para spike y preview si se utiliza. Dev/CI PostgreSQL local/efímero. Runtime `DATABASE_URL` pooled TLS, migración `DATABASE_DIRECT_URL` directa si procede; configurar conexiones cortas en serverless (`CONN_MAX_AGE=0`, revisar server-side cursors con pool transaccional), no conectar al importar módulo. Habilitar btree_gist en migración y confirmar permisos. No persistencia en FS de función.
+
+## 2. Spike y prueba pública (spec 001)
+
+1. Crear skeleton y verificar local con proxy Vite y PostgreSQL.
+2. Comprobar cuota/eligibilidad Vercel Hobby y Neon Free. Solo tras autorización, crear recursos de spike sin gasto. Configurar secrets distintos por entorno.
+3. Ejecutar migraciones explícitamente desde entorno autorizado con URL directa (nunca en cada request ni en cada preview build), crear usuario temporal por canal privado.
+4. Desplegar y abrir una ruta SPA directa, GET health y csrf, POST login, GET me, escritura privada con CSRF, refresh y lectura persistente, logout, 401/403 al reusar cookie expirada. Probar POST sin CSRF y comprobar rechazo. Verificar cookies Secure/HttpOnly, HTTPS y origin. Medir cold start y reintento idempotente; probar DB constraints. Confirmar previews no escriben en demo. No dejar endpoints de spike expuestos.
+5. Registrar plataforma, URLs autorizadas, comandos, resultados y límites; si falla, aplicar fallback. El gate requiere prueba real, no solo documentación.
+
+## 3. Alternativa sin cambiar código de dominio
+
+A) Vercel frontend + Render Free Django/Gunicorn, Neon Free. Rewrites externos de `/api/*` a Render (mismo origin visto por browser); comprobar host/proto, trusted origins exactos, cookies sin Domain y no caché API. Backend directo también exige permisos y CSRF. No permitir CORS abierto. Si proxy no funciona, usar B.
+
+B) Un único Render Free web service: build React en mismo repositorio (Docker multi-stage o build script compatible con Node/Python), servir dist y assets desde Django/WhiteNoise, rutas `/api` antes del catch-all SPA, Gunicorn `config.wsgi:application` y `$PORT`, Neon DB. Conserva mismo origin y auth. Verificar build y refresh. Sin usar DB gratuita de Render de caducidad corta. Render Free suspende tras 15 min inactivo; 750 h/mes compartidas por workspace según docs consultadas. No garantizar dos servicios siempre activos ni hacer pings artificiales. No usar disco local como DB. Si ambos fallan en gratuito, conservar demo local reproducible y pedir decisión, no pagar ni rebajar integridad.
+
+## 4. Configuración y entrega
+
+`DEBUG=False`, SECRET_KEY aleatoria, ALLOWED_HOSTS/CSRF_TRUSTED_ORIGINS limitados a dominios reales, DB TLS, cookies seguras, HTTPS; documentar proxy headers verificados. `Cache-Control: no-store` para auth, API con PII y disponibilidad dinámica. No registrar cuerpos. CORS innecesario mismo origin. No secretos en frontend ni URLs. `.env.example` con placeholders. Ejecutar `python manage.py migrate` con DB correcta, `check --deploy`, seed demo idempotente explícito (solo sintéticos), build frontend y smoke. No compartir credenciales en Git. Evitar migraciones destructivas sin backup y autorización. Rollback aplicación no revierte DB: migraciones compatibles y plan manual. Exportar backup si necesario, no compartir dumps PII. Vigilar cuotas desde paneles gratuitos; sin automations de coste. No prometer SLA ni gratis para siempre.
+
+## 5. Referencias oficiales (consultadas 26/11/2026)
+
+- Django en Vercel: https://vercel.com/changelog/zero-configuration-django-support
+- Python runtime: https://vercel.com/docs/functions/runtimes/python
+- Vercel Services: https://vercel.com/docs/services
+- Estado beta: https://vercel.com/blog/vercel-services-run-full-stack-on-vercel
+- Rewrites: https://vercel.com/docs/routing/rewrites
+- Límites Vercel: https://vercel.com/docs/limits
+- Neon Free (anuncio 1 GB por proyecto): https://neon.com/blog/neon-free-plan-1-gb-per-project
+- Neon plan y conexión: https://neon.com/docs/introduction/plans y https://neon.com/docs/connect/connection-pooling (revalidar URLs y condiciones en spec 001).
+- Render Free: https://render.com/docs/free
+
+No fijar una configuración beta concreta hasta consultar documentación actual. El objetivo es demostrar viabilidad sin comprometer el presupuesto de clase.

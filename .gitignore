@@ -1,0 +1,43 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+staticfiles/
+*.sqlite3
+
+# Node / frontend
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Platforms
+.vercel/
+.render/
+
+# Logs, dumps, OS, editors
+*.log
+*.dump
+*.sql.gz
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
