@@ -6,6 +6,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.permissions import IsRestaurantAdmin, IsRestaurantStaff
 from apps.bookings.views import validated
+from apps.core.permissions import CsrfProtectedAllowAny
 
 from . import admin_services
 from .models import Closure, Table
@@ -14,6 +15,7 @@ from .serializers import (
     HoursSerializer,
     TableSerializer,
     closure_payload,
+    contact_payload,
     hours_payload,
     table_payload,
 )
@@ -27,6 +29,14 @@ class ConfigurationView(APIView):
     def get_permissions(self):
         safe = self.request.method in SAFE_METHODS
         return [IsRestaurantStaff() if safe else IsRestaurantAdmin()]
+
+
+@method_decorator(never_cache, name="dispatch")
+class PublicRestaurantView(APIView):
+    permission_classes = [CsrfProtectedAllowAny]
+
+    def get(self, request):
+        return Response(contact_payload(get_settings()))
 
 
 class TableCollectionView(ConfigurationView):

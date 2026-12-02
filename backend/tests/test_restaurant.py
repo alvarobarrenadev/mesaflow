@@ -26,6 +26,8 @@ from apps.restaurant.services import (
     validate_schedule,
 )
 
+from .conftest import send
+
 pytestmark = pytest.mark.django_db
 
 T = datetime.time
@@ -224,3 +226,15 @@ def test_active_capacity_ignores_inactive_tables():
     Table.objects.create(code="A1", capacity=4, zone=Zone.INTERIOR)
     Table.objects.create(code="A2", capacity=6, zone=Zone.INTERIOR, is_active=False)
     assert active_capacity() == 4
+
+
+def test_public_restaurant_returns_only_brand_and_contact(api, db):
+    response = api.get("/api/public/restaurant/")
+    assert response.status_code == 200
+    assert response.json() == {
+        "name": "Casa Oliva",
+        "address": "Calle Mayor 14, Madrid",
+        "phone": "910 000 000",
+        "email": "reservas@casaoliva.example",
+    }
+    assert send(api, "post", "/api/public/restaurant/").status_code == 405

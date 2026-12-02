@@ -4,6 +4,7 @@ from django.db import models
 from django.db.models import Q
 
 SETTINGS_PK = 1
+RESTAURANT_NAME = "Casa Oliva"  # Fixed brand: single restaurant.
 TABLE_CODE_PATTERN = r"^[A-Z0-9-]{1,12}$"
 
 

@@ -5,6 +5,7 @@ from rest_framework import serializers
 from apps.bookings.serializers import StrictSerializer
 
 from .models import (
+    RESTAURANT_NAME,
     TABLE_CODE_PATTERN,
     BookingInterval,
     Capacity,
@@ -45,6 +46,15 @@ class HoursSerializer(StrictSerializer):
 class ClosureSerializer(StrictSerializer):
     date = serializers.DateField()
     reason = serializers.CharField(max_length=120)
+
+
+def contact_payload(settings) -> dict:
+    return {
+        "name": RESTAURANT_NAME,
+        "address": settings.address,
+        "phone": settings.phone,
+        "email": settings.email,
+    }
 
 
 def table_payload(table) -> dict:
