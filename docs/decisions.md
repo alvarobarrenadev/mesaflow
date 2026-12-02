@@ -18,5 +18,12 @@
 | D14 | Solo cierre excepcional día completo; capacidad 2/4/6 | Reducir complejidad y reproducir demo |
 | D15 | No registro ni cancelación pública; datos demo sintéticos | Privacidad y alcance |
 | D16 | Último Django estable al inicializar (6.1.3 a 26/11/2026), no 5.x | Requisito explícito del usuario; fijar versión y verificar compatibilidad en 001 |
+| D17 | 02/12/2026 · Django 6.1.4 (parche publicado tras redactar docs), DRF 3.18.3, psycopg 3.3.9, pytest 9.2.0, pytest-django 4.14.0, Ruff 0.17.6 | Última estable; pytest-django no declara 6.1 en clasificadores pero la suite pasa. Consecuencia: revisar parches de seguridad antes de 011 |
+| D18 | 02/12/2026 · Python 3.13 (3.13.18 local vía uv en espacio de usuario; venv recreado) en lugar de 3.12 | Decisión del usuario; soportado por Django 6.1 y Vercel. `.python-version` = 3.13 para Vercel |
+| D19 | 02/12/2026 · oxlint en vez de ESLint; SCSS 7-1 en `src/sass/` con alias Vite en vez de `src/styles` | Aprobado por el usuario; reutiliza scaffold existente sin dependencias extra |
+| D20 | 02/12/2026 · Spike aislado en app `apps/spike` (modelo con ExclusionConstraint + btree_gist). En 002 se borran app y migraciones y se recrea la DB local; Neon del spike en proyecto/branch propio que se descarta | Ningún historial de migraciones futuro referencia el spike. La extensión btree_gist pasa a migración de `bookings` (004) |
+| D21 | 02/12/2026 · PostgreSQL 19 en desarrollo/test (nativo WSL, socket peer, rol sin contraseña con CREATEDB) y Neon PG 19 en demo | Decisión del usuario; Django 6.1 exige ≥15. btree_gist 1.9 se crea sin superusuario (extensión trusted). PG 19 es reciente (19/11/2026): riesgo bajo, validado con migraciones y tests |
+| D22 | 02/12/2026 · CSRF anónimo mediante permiso `CsrfProtectedAllowAny` (CSRFCheck explícito) en vez de `csrf_protect` | Las vistas DRF son `csrf_exempt`, así que `csrf_protect` no actúa; SessionAuthentication solo exige CSRF a autenticados |
+| D23 | 02/12/2026 · Sin `MAILERS`/email en settings; `check --deploy` deja W004 (HSTS) y W008 (SSL redirect) como excepciones controladas por env | MesaFlow no envía correo (alcance). HSTS solo tras verificar HTTPS real; redirección HTTPS en el edge de la plataforma |
 
 D01–D03 y D16 reflejan decisiones del usuario. Las demás son decisiones de especificación propuestas para cerrar ambigüedades; revisar antes de implementación si el propietario quiere cambiarlas. No cambiar en silencio. Añadir fecha, razón y consecuencias a decisiones futuras.

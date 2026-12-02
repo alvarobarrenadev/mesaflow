@@ -10,12 +10,12 @@ mesaflow/
   docs/  specs/  design/
   backend/
     manage.py  requirements.txt  .env.example
-    config/ (settings base/local/prod, urls, wsgi)
+    config/ (env.py, settings base/local/test/prod, urls, wsgi)
     apps/ (accounts, restaurant, bookings, dashboard)
     tests/ (integration, concurrency)
   frontend/
     package.json  pnpm-lock.yaml  vite.config.ts
-    src/ (api, components, features, layouts, pages, styles, types)
+    src/ (api, components, features, layouts, pages, sass, types)
     tests/
   e2e/  .github/workflows/  .gitignore
 ```
@@ -24,7 +24,7 @@ Preferir cuatro apps sobre dividir cada modelo en microapp. `restaurant`: Table,
 
 ## Dependencias
 
-Django: última versión estable obligatoria (6.1.3 a 26/11/2026; verificar al inicializar; no 5.x ni prereleases). Python 3.12 preferido, o superior si es compatible con Django, DRF, psycopg 3 y el runtime de despliegue. Verificar y fijar versiones en spec 001; no degradar Django sin autorización. PostgreSQL local (Docker Compose o instalación existente) y Neon en demo. React, Vite, TypeScript strict, React Router, TanStack Query, SCSS (sass), FullCalendar (core/react/daygrid/timegrid/interaction), Chart.js (adaptador React opcional), lucide-react. No FullCalendar Premium. pnpm, ESLint, Vitest + Testing Library, Pytest + pytest-django y Playwright. Node LTS compatible con Vite. Pin/lock dependencies; no añadir librerías sin justificación.
+Django: última versión estable obligatoria (fijada **6.1.4** el 02/12/2026; no 5.x ni prereleases; no degradar sin autorización). **Python 3.13** (3.13.18 local vía uv; Vercel 3.13), compatible con Django, DRF 3.18.3, psycopg 3.3.9 y pytest-django 4.14 (validado con la suite real). **PostgreSQL 19** nativo en desarrollo/test (Django 6.1 exige ≥15) y Neon PG 19 en demo (seleccionar 19 al crear el proyecto; por defecto Neon usa 18). React, Vite, TypeScript strict, React Router, TanStack Query, SCSS (sass, arquitectura 7-1 en `src/sass/` con alias Vite), FullCalendar (core/react/daygrid/timegrid/interaction), Chart.js (adaptador React opcional), lucide-react. No FullCalendar Premium. pnpm, **oxlint** (en lugar de D19), Vitest + Testing Library, Pytest + pytest-django, Ruff y Playwright. Node 26 LTS. Instalar cada librería en la spec que la necesita. Pin/lock dependencies; no añadir librerías sin justificación.
 
 ## Capas backend
 
