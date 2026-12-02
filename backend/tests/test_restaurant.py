@@ -7,6 +7,8 @@ import pytest
 from django.core.management import call_command
 from django.db import IntegrityError, connection, transaction
 
+from apps.bookings.models import Booking, IdempotencyRecord
+from apps.bookings.services import local
 from apps.core.exceptions import ApiError
 from apps.restaurant.management.commands.seed_demo import DEMO_TABLES
 from apps.restaurant.models import (
@@ -281,3 +283,16 @@ def test_staff_reads_settings_but_cannot_edit(staff_client):
     assert (denied.status_code, denied.json()["code"]) == (403, "permission_denied")
     staff_client.logout()
     assert staff_client.get("/api/settings/").status_code == 403
+
+
+def test_seed_demo_bookings_are_future_valid_and_idempotent(frozen):
+    for _ in range(2):
+        call_command("seed_demo", "--bookings", stdout=open("/dev/null", "w"))  # noqa: SIM115
+    bookings = list(Booking.objects.select_related("table"))
+    # 14 days from Tuesday include two closed Mondays.
+    assert len({local(b.start_at).date() for b in bookings}) == 12
+    count = len(bookings)
+    assert count > 50
+    assert all(b.start_at >= frozen.value and b.guests <= b.table.capacity for b in bookings)
+    assert all(b.customer_email.endswith("@example.invalid") for b in bookings)
+    assert IdempotencyRecord.objects.count() == count
