@@ -64,6 +64,19 @@ Fecha / fase / requisitos / cambios / comandos exactos / resultados reales / inc
 - Pendiente de integración: T07 y T15 requieren reservas (004); AC09 se verifica tras 004/009.
 - Gate G003: **superado** en local.
 
+### 02/12/2026 · 004-booking-engine
+
+- Requisitos: R02, R03, R04, R07, R08, R18 (AC02–AC05, AC11 en backend).
+- Cambios: app `bookings` (`Booking` con constraint GiST parcial `booking_no_overlap`, `IdempotencyRecord`), servicios con mutex común, disponibilidad, asignación, edición con versión y transiciones; API pública y de personal; API de mesas, horarios y cierres con protección de reservas activas; rate limit en DB para login y reserva pública; comando `purge_rate_limits`; reloj controlable `apps.core.clock`.
+- Comandos y resultados reales:
+  - `pytest` → 201 passed (160 nuevos): T03–T08, matriz completa de transiciones T14, T13, T15, T17 y T23, más límites horarios y DST.
+  - Concurrencia con conexiones PostgreSQL independientes (T09, T10, misma clave en paralelo, cierre frente a reserva): `pytest tests/test_booking_concurrency.py` 10 ejecuciones seguidas → 4 passed en todas.
+  - DB temporal vacía: `migrate`, `seed_demo`, reversión de `bookings` y `core` y nueva aplicación → OK; constraint presente. DB eliminada.
+  - `ruff check`, `ruff format --check`, `makemigrations --check` → OK. `pnpm test:e2e` → 3 passed.
+- Integrado: T07, T15 (pendientes de 003) y rate limit de login (D26).
+- Decisiones: D28–D31. Pendiente de integración: AC09 en interfaz (009); T20 y T19 (007); series (006).
+- Gate 004: **superado** en local.
+
 ## Spec activa
 
-`004-booking-engine` — en curso. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002 y 003 cerradas.
+`005-calendar-reservations` — en curso. 001 cerrada con gate parcial (verificación en Vercel aplazada a 011); 002, 003 y 004 cerradas.
